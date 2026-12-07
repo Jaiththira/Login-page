@@ -10,7 +10,7 @@ import {
 } from "@/lib/task-scoring";
 import { getUserDirectory } from "@/lib/users";
 import SignInPage from "../SignInPage";
-import TaskManager, { type TaskItem } from "./TaskManager";
+import TaskManager, { type CompanyItem, type TaskItem } from "./TaskManager";
 import type { TaskStatus } from "./Sidebar";
 
 type TaskManagerPageProps = {
@@ -32,6 +32,7 @@ export default async function TaskManagerPage({
   const currentUserIsAdmin = isAdminUser(currentUser);
 
   let tasks: TaskItem[] = [];
+  let companyRecords: CompanyItem[] = [];
   let directory: { id: string; username: string }[] = [
     { id: currentUser.id, username: currentUser.username },
   ];
@@ -41,7 +42,7 @@ export default async function TaskManagerPage({
   try {
     const client = await clientPromise;
     const isAdmin = currentUserIsAdmin;
-    const [records, userDirectory, scores] = await Promise.all([
+    const [records, userDirectory, scores, companies] = await Promise.all([
       client
         .db()
         .collection("tasks")
@@ -52,7 +53,19 @@ export default async function TaskManagerPage({
         .toArray(),
       getUserDirectory(),
       syncUserScores(),
+      client.db().collection("companies").find({}).sort({ createdAt: -1 }).toArray(),
     ]);
+
+    companyRecords = companies.map((company) => ({
+      id: company._id.toString(),
+      name: String(company.name ?? "Company"),
+      industry: String(company.industry ?? ""),
+      tier: String(company.tier ?? "growth"),
+      location: String(company.location ?? ""),
+      contact: String(company.contact ?? ""),
+      revenue: String(company.revenue ?? ""),
+      employees: String(company.employees ?? ""),
+    }));
 
     const historyRecords = records.length
       ? await client.db().collection("taskProgressHistory").find({ taskId: { $in: records.map((task) => task._id) } }).sort({ updatedAt: -1 }).toArray()
@@ -116,6 +129,7 @@ export default async function TaskManagerPage({
       accounts={directory}
       initialTasks={tasks}
       initialUserScores={userScores}
+      companyRecords={companyRecords}
       initialFilter={initialFilter}
       activeModule={activeModule}
       dbError={dbError}

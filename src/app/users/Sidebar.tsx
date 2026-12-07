@@ -345,6 +345,7 @@ export default function Sidebar({ activeModule, activeStatus, isAdmin }: Sidebar
             onClick={() => setCollapsed((c) => !c)}
             aria-label={collapsed ? "Expand main menu" : "Collapse main menu"}
             title={collapsed ? "Expand main menu" : "Collapse main menu"}
+            suppressHydrationWarning
             className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#edf0f4] text-[#717783] transition hover:bg-[#f4f6fa] hover:text-[#252a32]"
           >
             <SidebarToggleIcon collapsed={collapsed} />

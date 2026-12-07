@@ -38,6 +38,17 @@ export type TaskItem = {
   canDelete: boolean;
 };
 
+export type CompanyItem = {
+  id: string;
+  name: string;
+  industry: string;
+  tier: string;
+  location: string;
+  contact: string;
+  revenue: string;
+  employees: string;
+};
+
 type AccountOption = {
   id: string;
   username: string;
@@ -53,6 +64,7 @@ type Props = {
   initialFilter?: Filter;
   activeModule?: "dashboard" | "task";
   dbError?: string | null;
+  companyRecords?: CompanyItem[];
 };
 
 const filters: { value: Filter; label: string }[] = [
@@ -164,6 +176,7 @@ export default function TaskManager({
   initialFilter = "all",
   activeModule = "task",
   dbError,
+  companyRecords = [],
 }: Props) {
   const isAdmin = hasAdminRole;
   const [tasks, setTasks] = useState(initialTasks);
@@ -544,9 +557,9 @@ export default function TaskManager({
         label: "Companies",
         href: "/companies",
         iconColor: "bg-[#fef5e6] text-[#d6881f]",
-        badge: `${accounts.length} members`,
+        badge: `${companyRecords.length} companies`,
         badgeStyle: "bg-[#fef5e6] text-[#c07a10]",
-        headline: `${accounts.length} workspace accounts`,
+        headline: `${companyRecords.length} companies`,
         detail: "Organize company & team account records",
       },
       {
@@ -600,7 +613,7 @@ export default function TaskManager({
     priorityCounts.high,
     priorityCounts.medium,
     priorityCounts.low,
-    accounts.length,
+    companyRecords.length,
     dbError,
   ]);
 
@@ -721,6 +734,57 @@ export default function TaskManager({
                   ))}
                 </div>
               </section>
+
+              {companyRecords.length > 0 && (
+                <section aria-label="Company directory" className="mb-5">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-xs font-bold text-[#252a32]">Companies</h2>
+                      <p className="text-[10px] text-[#8e949e]">
+                        All company accounts available from the Companies module.
+                      </p>
+                    </div>
+                    <Link
+                      href="/companies"
+                      className="text-[11px] font-semibold text-[#4e86e8] hover:underline"
+                    >
+                      View all companies →
+                    </Link>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {companyRecords.map((company) => (
+                      <Link
+                        key={company.id}
+                        href="/companies"
+                        className="group rounded-xl border border-[#edf0f4] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-md"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="truncate text-xs font-bold text-[#252a32] group-hover:text-[#4e86e8]">
+                              {company.name}
+                            </h3>
+                            <p className="mt-1 truncate text-[10px] text-[#777d88]">
+                              {company.industry || "Company"}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-[#fef5e6] px-2 py-0.5 text-[9px] font-semibold capitalize text-[#c07a10]">
+                            {company.tier}
+                          </span>
+                        </div>
+                        <div className="mt-3 space-y-1 border-t border-[#f4f6fa] pt-2.5 text-[10px] text-[#777d88]">
+                          <p className="truncate">{company.location || "Location not set"}</p>
+                          <p className="truncate">{company.contact ? `Contact: ${company.contact}` : "No contact listed"}</p>
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <span>{company.revenue || "Revenue not set"}</span>
+                            <span>{company.employees || "0"} staff</span>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               <section
                 aria-label="Task summary"
                 className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
