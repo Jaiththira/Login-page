@@ -5,9 +5,17 @@ import { useEffect, useId, useRef, useState } from "react";
 
 type AccountMenuProps = {
   username?: string | null;
+  logoutAction?: string;
+  signInHref?: string;
+  showWorkspaceLinks?: boolean;
 };
 
-export default function AccountMenu({ username }: AccountMenuProps) {
+export default function AccountMenu({
+  username,
+  logoutAction = "/api/logout",
+  signInHref = "/login",
+  showWorkspaceLinks = true,
+}: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -107,33 +115,37 @@ export default function AccountMenu({ username }: AccountMenuProps) {
             </div>
           )}
 
-          <Link
-            href="/signup"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#4b525e] hover:bg-[#f6f7fb] focus-visible:bg-[#edf3ff] focus-visible:text-[#3e76ce] focus-visible:outline-none"
-          >
-            <span className="w-4 text-center" aria-hidden="true">
-              ＋
-            </span>
-            User registration
-          </Link>
+          {showWorkspaceLinks && (
+            <>
+              <Link
+                href="/signup"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#4b525e] hover:bg-[#f6f7fb] focus-visible:bg-[#edf3ff] focus-visible:text-[#3e76ce] focus-visible:outline-none"
+              >
+                <span className="w-4 text-center" aria-hidden="true">
+                  ＋
+                </span>
+                User registration
+              </Link>
 
-          <Link
-            href="/login"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#4b525e] hover:bg-[#f6f7fb] focus-visible:bg-[#edf3ff] focus-visible:text-[#3e76ce] focus-visible:outline-none"
-          >
-            <span className="w-4 text-center" aria-hidden="true">
-              ↪
-            </span>
-            Sign in
-          </Link>
+              <Link
+                href={signInHref}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#4b525e] hover:bg-[#f6f7fb] focus-visible:bg-[#edf3ff] focus-visible:text-[#3e76ce] focus-visible:outline-none"
+              >
+                <span className="w-4 text-center" aria-hidden="true">
+                  ↪
+                </span>
+                Sign in
+              </Link>
+            </>
+          )}
 
           {username && (
             <form
-              action="/api/logout"
+              action={logoutAction}
               method="post"
               className="mt-1 border-t border-[#f0f2f6] pt-1"
             >

@@ -54,7 +54,7 @@ export async function PATCH(
   const isAdmin = isAdminUser(user);
   const hasAdminFields =
     isAdmin &&
-    (["title", "description", "startDate", "dueDate", "priority", "assigneeId"] as const).some(
+    (["title", "description", "projectName", "startDate", "dueDate", "priority", "assigneeId"] as const).some(
       (key) => key in body && body[key] !== undefined,
     );
 
@@ -154,6 +154,12 @@ export async function PATCH(
         );
       }
       adminUpdates.description = body.description.trim();
+    }
+    if ("projectName" in body) {
+      if (typeof body.projectName !== "string" || body.projectName.trim().length > 120) {
+        return jsonResponse({ error: "Project name must be at most 120 characters" }, 400);
+      }
+      adminUpdates.projectName = body.projectName.trim();
     }
     if (typeof body.startDate === "string") {
       if (body.startDate && (!isValidDateString(body.startDate) || body.startDate > String(body.dueDate ?? existing.dueDate ?? "9999-12-31"))) return jsonResponse({ error: "Start date must be on or before the due date" }, 400);

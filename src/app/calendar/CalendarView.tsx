@@ -11,6 +11,7 @@ type CalendarTask = {
   priority: "high" | "medium" | "low";
   progress: number;
   dueDate: string;
+  projectName: string;
   assignedDate: string;
   workDate: string;
   completedDate: string;
@@ -25,7 +26,7 @@ type AccountOption = {
 };
 
 type DateState = "submitted-before" | "submitted-after" | "overdue" | "upcoming" | "today";
-type CalendarDateMode = "due" | "assigned";
+type CalendarDateMode = "due" | "assigned" | "completed";
 
 function getDateState(task: CalendarTask): DateState {
   if (!task.dueDate) return "upcoming";
@@ -113,9 +114,11 @@ function getFirstDayOfWeek(year: number, month: number) {
 export default function CalendarView({
   tasks,
   accounts = [],
+  isAdmin,
 }: {
   tasks: CalendarTask[];
   accounts?: AccountOption[];
+  isAdmin: boolean;
 }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -124,22 +127,41 @@ export default function CalendarView({
   const [filterState, setFilterState] = useState<DateState | "all">("all");
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [dateMode, setDateMode] = useState<CalendarDateMode>("due");
+  const [projectFilter, setProjectFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const assigneeFilteredTasks = useMemo(() => {
-    if (assigneeFilter === "all") return tasks;
+    if (!isAdmin || assigneeFilter === "all") return tasks;
     return tasks.filter((t) => t.assigneeId === assigneeFilter);
-  }, [tasks, assigneeFilter]);
+  }, [tasks, assigneeFilter, isAdmin]);
+
+  const projectOptions = useMemo(
+    () => [...new Set(tasks.map((task) => task.projectName).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [tasks],
+  );
+  const calendarTasks = useMemo(() => {
+    if (isAdmin) return assigneeFilteredTasks;
+    return assigneeFilteredTasks.filter((task) =>
+      (projectFilter === "all" || task.projectName === projectFilter) &&
+      (statusFilter === "all" || task.status === statusFilter),
+    );
+  }, [assigneeFilteredTasks, isAdmin, projectFilter, statusFilter]);
 
   const tasksByDate = useMemo(() => {
     const map = new Map<string, CalendarTask[]>();
-    for (const task of assigneeFilteredTasks) {
-      const key = dateMode === "assigned" ? task.assignedDate : task.dueDate;
+    for (const task of calendarTasks) {
+      const key =
+        dateMode === "assigned"
+          ? task.assignedDate
+          : dateMode === "completed"
+            ? task.completedDate
+            : task.dueDate;
       if (!key) continue;
       const existing = map.get(key) ?? [];
       map.set(key, [...existing, task]);
     }
     return map;
-  }, [assigneeFilteredTasks, dateMode]);
+  }, [calendarTasks, dateMode]);
 
   const daysInMonth = getDaysInMonth(viewYear, viewMonth);
   const firstDay = getFirstDayOfWeek(viewYear, viewMonth);
@@ -153,9 +175,9 @@ export default function CalendarView({
   const selectedTasks = selectedDateStr ? (tasksByDate.get(selectedDateStr) ?? []) : [];
 
   const filteredListTasks = useMemo(() => {
-    if (filterState === "all") return assigneeFilteredTasks;
-    return assigneeFilteredTasks.filter((t) => getDateState(t) === filterState);
-  }, [assigneeFilteredTasks, filterState]);
+    if (filterState === "all") return calendarTasks;
+    return calendarTasks.filter((t) => getDateState(t) === filterState);
+  }, [calendarTasks, filterState]);
 
   function prevMonth() {
     if (viewMonth === 0) { setViewYear((y) => y - 1); setViewMonth(11); }
@@ -170,16 +192,16 @@ export default function CalendarView({
 
   const stateCounts = useMemo(() => {
     const counts: Record<DateState | "all", number> = {
-      all: assigneeFilteredTasks.length,
+      all: calendarTasks.length,
       "submitted-before": 0,
       "submitted-after": 0,
       overdue: 0,
       today: 0,
       upcoming: 0,
     };
-    for (const t of assigneeFilteredTasks) counts[getDateState(t)]++;
+    for (const t of calendarTasks) counts[getDateState(t)]++;
     return counts;
-  }, [assigneeFilteredTasks]);
+  }, [calendarTasks]);
 
   return (
     <div className="p-4 sm:p-6 lg:p-7">
@@ -208,22 +230,60 @@ export default function CalendarView({
           >
             By Assigned Date
           </button>
+          <button
+            type="button"
+            onClick={() => setDateMode("completed")}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              dateMode === "completed"
+                ? "bg-[#4e86e8] text-white"
+                : "text-[#616773] hover:bg-[#f4f6fa]"
+            }`}
+          >
+            By Completed Date
+          </button>
         </div>
 
-        <select
-          aria-label="Filter calendar by user"
-          value={assigneeFilter}
-          onChange={(e) => setAssigneeFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#e7eaf0] bg-white px-3 text-xs text-[#4b525e]"
-        >
-          <option value="all">All Assigned Users</option>
-          {accounts.map((acc) => (
-            <option key={acc.id} value={acc.id}>
-              {acc.username}
-            </option>
-          ))}
-        </select>
+        {isAdmin && (
+          <select
+            aria-label="Filter calendar by user"
+            value={assigneeFilter}
+            onChange={(e) => setAssigneeFilter(e.target.value)}
+            className="h-9 rounded-lg border border-[#e7eaf0] bg-white px-3 text-xs text-[#4b525e]"
+          >
+            <option value="all">All Assigned Users</option>
+            {accounts.map((acc) => (
+              <option key={acc.id} value={acc.id}>
+                {acc.username}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
+
+      {!isAdmin && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#edf0f4] bg-white p-3">
+          <label className="flex items-center gap-2 text-[10px] font-semibold text-[#777d88]">
+            Project
+            <select value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)} className="h-8 rounded-lg border border-[#e7eaf0] bg-white px-2 text-[11px] font-normal text-[#4b525e]">
+              <option value="all">All projects</option>
+              <option value="">No project</option>
+              {projectOptions.map((project) => <option key={project} value={project}>{project}</option>)}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[10px] font-semibold text-[#777d88]">
+            Status
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-8 rounded-lg border border-[#e7eaf0] bg-white px-2 text-[11px] font-normal text-[#4b525e]">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="in-progress">In Progress</option>
+              <option value="review">Review</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+          <span className="ml-auto text-[10px] text-[#8e949e]">Task counts on calendar days show your daily workload.</span>
+        </div>
+      )}
 
       {/* Legend / Filter Bar */}
       <div className="mb-5 flex flex-wrap gap-2">
@@ -304,9 +364,17 @@ export default function CalendarView({
                   {day}
                   {dayTasks.length > 0 && (
                     <span className="mt-0.5 flex gap-0.5">
-                      {hasOverdue && <i className="size-1 rounded-full bg-[#e1556c]" />}
-                      {hasCompleted && <i className="size-1 rounded-full bg-[#22bba8]" />}
-                      {hasUpcoming && <i className="size-1 rounded-full bg-[#4e86e8]" />}
+                      {!isAdmin ? (
+                        <span className={`text-[8px] font-bold leading-none ${isSelected ? "text-white/90" : "text-[#4e86e8]"}`}>
+                          {dayTasks.length}
+                        </span>
+                      ) : (
+                        <>
+                          {hasOverdue && <i className="size-1 rounded-full bg-[#e1556c]" />}
+                          {hasCompleted && <i className="size-1 rounded-full bg-[#22bba8]" />}
+                          {hasUpcoming && <i className="size-1 rounded-full bg-[#4e86e8]" />}
+                        </>
+                      )}
                     </span>
                   )}
                 </button>
@@ -324,8 +392,8 @@ export default function CalendarView({
             <div className="mt-4 border-t border-[#f0f2f6] pt-4">
               <p className="mb-2 text-[11px] font-semibold text-[#777d88]">
                 {selectedTasks.length > 0
-                  ? `${selectedTasks.length} task${selectedTasks.length === 1 ? "" : "s"} (${dateMode === "assigned" ? "assigned" : "due"} on ${formatDateDMY(selectedDateStr)})`
-                  : `No tasks (${dateMode === "assigned" ? "assigned" : "due"} on ${formatDateDMY(selectedDateStr)})`}
+                  ? `${selectedTasks.length} task${selectedTasks.length === 1 ? "" : "s"} (${dateMode} on ${formatDateDMY(selectedDateStr)})`
+                  : `No tasks (${dateMode} on ${formatDateDMY(selectedDateStr)})`}
               </p>
               <div className="space-y-2">
                 {selectedTasks.map((task) => {
@@ -345,6 +413,11 @@ export default function CalendarView({
                       <p className={`mt-1 text-[10px] ${cfg.text} opacity-80`}>
                         {task.assigneeUsername} · {statusLabels[task.status]} ({task.progress}%)
                       </p>
+                      {task.projectName && (
+                        <p className={`mt-1 text-[10px] ${cfg.text} opacity-80`}>
+                          Project: {task.projectName}
+                        </p>
+                      )}
                       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/60">
                         <div className={`h-full rounded-full ${cfg.dot} transition-all`} style={{ width: `${task.progress}%` }} />
                       </div>
@@ -360,7 +433,7 @@ export default function CalendarView({
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold">
-              {filterState === "all" ? "Tasks — Assigned Date, Due Date & User Work" : dateStateConfig[filterState as DateState]?.label}
+              {filterState === "all" ? "Tasks — Assigned, Due & Completed Dates" : dateStateConfig[filterState as DateState]?.label}
             </h2>
             <span className="rounded-full bg-[#edf3ff] px-2.5 py-1 text-[10px] font-semibold text-[#4e86e8]">
               {filteredListTasks.length} tasks
@@ -384,6 +457,11 @@ export default function CalendarView({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className={`text-sm font-semibold ${cfg.text}`}>{task.title}</p>
+                        {task.projectName && (
+                          <p className="mt-0.5 text-[10px] font-medium text-[#777d88]">
+                            Project: {task.projectName}
+                          </p>
+                        )}
                         {task.description && (
                           <p className="mt-0.5 line-clamp-1 text-xs text-[#8e949e]">{task.description}</p>
                         )}
@@ -398,7 +476,13 @@ export default function CalendarView({
                       </div>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] sm:grid-cols-4">
+                    <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] sm:grid-cols-3">
+                      <div>
+                        <p className="text-[#8e949e]">Completed Date</p>
+                        <p className="font-semibold text-[#4b525e]">
+                          {task.completedDate ? formatDateDMY(task.completedDate) : "—"}
+                        </p>
+                      </div>
                       <div>
                         <p className="text-[#8e949e]">Assigned Date</p>
                         <p className="font-semibold text-[#4b525e]">

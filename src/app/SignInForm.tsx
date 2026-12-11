@@ -1,18 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const REMEMBERED_USERNAME_KEY = "forma_remembered_username";
 
 type SignInFormProps = {
   message: string | null;
+  action?: string;
+  showRegistrationLinks?: boolean;
 };
 
-export default function SignInForm({ message }: SignInFormProps) {
+export default function SignInForm({
+  message,
+  action = "/api/login",
+  showRegistrationLinks = true,
+}: SignInFormProps) {
   const usernameInput = useRef<HTMLInputElement>(null);
   const rememberUsernameInput = useRef<HTMLInputElement>(null);
   const storageErrorMessage = useRef<HTMLParagraphElement>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     try {
@@ -41,6 +48,11 @@ export default function SignInForm({ message }: SignInFormProps) {
     }
   }
 
+  function handleSubmit() {
+    rememberUsernamePreference();
+    setIsSubmitting(true);
+  }
+
   return (
     <>
       {message && (
@@ -53,12 +65,13 @@ export default function SignInForm({ message }: SignInFormProps) {
       )}
 
       <form
-        action="/api/login"
+        action={action}
         method="post"
-        onSubmit={rememberUsernamePreference}
-        className="space-y-5"
+        onSubmit={handleSubmit}
+        aria-busy={isSubmitting}
+        className="auth-form space-y-5"
       >
-        <div className="space-y-2">
+        <div className="auth-field space-y-2">
           <label
             htmlFor="username"
             className="block text-sm font-medium text-[#34423b]"
@@ -77,7 +90,7 @@ export default function SignInForm({ message }: SignInFormProps) {
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="auth-field space-y-2">
           <div className="flex items-center justify-between gap-4">
             <label
               htmlFor="password"
@@ -85,12 +98,14 @@ export default function SignInForm({ message }: SignInFormProps) {
             >
               Password
             </label>
-            <Link
-              href="/signup"
-              className="text-xs text-[#24724d] hover:underline"
-            >
-              Create account
-            </Link>
+            {showRegistrationLinks && (
+              <Link
+                href="/signup"
+                className="text-xs text-[#24724d] hover:underline"
+              >
+                Create account
+              </Link>
+            )}
           </div>
           <input
             id="password"
@@ -133,18 +148,24 @@ export default function SignInForm({ message }: SignInFormProps) {
 
         <button
           type="submit"
-          className="flex h-[52px] w-full items-center justify-center rounded-xl bg-[#4e86e8] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(78,134,232,.2)] transition hover:bg-[#3973d4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4e86e8]"
+          disabled={isSubmitting}
+          className="auth-submit flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#4e86e8] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(78,134,232,.2)] transition hover:bg-[#3973d4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4e86e8] disabled:cursor-wait disabled:opacity-85"
         >
-          Sign in
+          {isSubmitting && <span className="auth-spinner" aria-hidden="true" />}
+          <span aria-live="polite">
+            {isSubmitting ? "Signing in..." : "Sign in"}
+          </span>
         </button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-[#78837c]">
-        New to Forma?{" "}
-        <Link href="/signup" className="font-medium text-[#24724d] hover:underline">
-          Create an account
-        </Link>
-      </p>
+      {showRegistrationLinks && (
+        <p className="mt-8 text-center text-sm text-[#78837c]">
+          New to Forma?{" "}
+          <Link href="/signup" className="font-medium text-[#24724d] hover:underline">
+            Create an account
+          </Link>
+        </p>
+      )}
     </>
   );
 }

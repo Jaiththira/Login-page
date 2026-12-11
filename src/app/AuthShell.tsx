@@ -25,7 +25,7 @@ export default function AuthShell({ eyebrow, title, description, footer, childre
         <div className="auth-story-grid" aria-hidden="true" />
         <div className="auth-orb auth-orb-one" aria-hidden="true" />
         <div className="auth-orb auth-orb-two" aria-hidden="true" />
-        <div className="relative z-10 flex h-full flex-col justify-between">
+        <div className="auth-story-content relative z-10 flex h-full flex-col justify-between">
           <div>
             <Brand light />
             <div className="mt-20 max-w-xl">
@@ -50,7 +50,7 @@ export default function AuthShell({ eyebrow, title, description, footer, childre
               </div>
               <span className="rounded-full border border-[#7dd8bf]/20 bg-[#7dd8bf]/10 px-2.5 py-1 text-[10px] font-semibold text-[#91e2ca]">+12.4%</span>
             </div>
-            <div className="mt-5 flex items-end gap-2" aria-hidden="true">
+            <div className="auth-preview-bars mt-5 flex items-end gap-2" aria-hidden="true">
               {[34, 51, 42, 66, 56, 82, 72].map((height, index) => (
                 <div key={index} className="flex-1 rounded-t-md bg-gradient-to-t from-[#4e86e8]/50 to-[#82b8ff]" style={{ height: `${height}px`, opacity: index === 5 ? 1 : 0.52 + index * 0.05 }} />
               ))}

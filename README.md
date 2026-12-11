@@ -1,4 +1,5 @@
-<<<<<<< HEAD
+# Login-page
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
@@ -28,9 +29,35 @@ server-side code. Authentication also requires a private `AUTH_SECRET` of at
 least 32 bytes for signing session cookies.
 
 Users can create accounts at `/signup`, sign in at `/` or `/login`, and open
-their task manager from `/dashboard` or `/`. Browse workspace module cards at
-`/modules`. Tasks are stored in MongoDB per signed-in user.
+their task manager from `/dashboard` or `/`. Administrators sign in separately
+at `/admin/login`; the page only accepts the `admin` account with the `admin`
+role. The admin account can sign out from its account menu. Browse workspace
+modules at `/modules`; the Admin menu also includes Calendar, task status views,
+Companies, and completed-project summaries by user. Manage user data at
+`/admin/users`. Assigned tasks are grouped by user, and the Admin Dashboard
+summarizes completed projects with a link to the full report. Admins can add a
+project name to an assignment and select from registered users by name and
+username. The User main menu includes Calendar and task status views; the
+Dashboard provides shortcuts to the signed-in user’s Tasks and Calendar. The
+Calendar is scoped to that account and supports assigned, due, and completed
+dates. Tasks are stored in MongoDB and users only see tasks assigned to their
+own account.
 Passwords are stored as bcrypt hashes.
+
+The User workspace includes private task checklists, notes, comments, and
+attachments; due-date reminders and account preferences; project grouping in
+the task overview; and project/status filters with daily workload counts in
+the User Calendar. Private task details and preferences are stored separately
+from Admin-facing task and account data. Attachments use MongoDB GridFS and
+accept PDF, PNG, JPEG, WebP, or plain-text files up to 5 MB.
+
+Run `npm run seed:admin` to create the admin account if it does not exist and
+seed the admin-assigned workflow tasks for all regular users. Pass a regular
+username after `--` to seed only that account, for example
+`npm run seed:admin -- your_username`. Existing matching tasks and account
+passwords are preserved. Set `ADMIN_SEED_PASSWORD` in the environment before
+running the command when creating a new admin account; the password must be
+12-72 bytes. Do not commit the password or place it in a `NEXT_PUBLIC_` variable.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
@@ -48,6 +75,3 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-=======
-# Login-page
->>>>>>> b6fb8b504eba015bf4f86ca0ae591970678bfcd2

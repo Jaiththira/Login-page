@@ -1,4 +1,5 @@
 import { getSessionUser, isAdminUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import clientPromise from "@/lib/mongodb";
 import { syncUserScores } from "@/lib/task-scores";
 import {
@@ -30,6 +31,7 @@ export default async function TaskManagerPage({
     return <SignInPage error={error} />;
   }
   const currentUserIsAdmin = isAdminUser(currentUser);
+  if (currentUserIsAdmin) redirect("/admin");
 
   let tasks: TaskItem[] = [];
   let companyRecords: CompanyItem[] = [];
@@ -53,7 +55,9 @@ export default async function TaskManagerPage({
         .toArray(),
       getUserDirectory(),
       syncUserScores(),
-      client.db().collection("companies").find({}).sort({ createdAt: -1 }).toArray(),
+      currentUserIsAdmin
+        ? client.db().collection("companies").find({}).sort({ createdAt: -1 }).toArray()
+        : Promise.resolve([]),
     ]);
 
     companyRecords = companies.map((company) => ({
@@ -87,6 +91,7 @@ export default async function TaskManagerPage({
         id: task._id.toString(),
         title: String(task.title),
         description: typeof task.description === "string" ? task.description : "",
+        projectName: typeof task.projectName === "string" ? task.projectName : "",
         status: taskStatus,
         priority: isTaskPriority(task.priority) ? task.priority : "low",
         progress: resolveTaskProgress(
@@ -110,6 +115,7 @@ export default async function TaskManagerPage({
         latestComment: latestCommentByTask.get(task._id.toString()) ?? "",
         startDate: typeof task.startDate === "string" ? task.startDate : "",
         assignedAt: task.assignedAt instanceof Date ? task.assignedAt.toISOString() : String(task.assignedAt ?? task.createdAt ?? ""),
+        completedAt: task.completedAt instanceof Date ? task.completedAt.toISOString() : String(task.completedAt ?? ""),
         lastUpdated: task.updatedAt instanceof Date ? task.updatedAt.toISOString() : String(task.updatedAt ?? ""),
       };
     });

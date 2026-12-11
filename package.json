@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:admin": "node scripts/seed-admin-user-tasks.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { getSessionUser, isAdminUser } from "@/lib/auth";
 import clientPromise from "@/lib/mongodb";
 import { getUserDirectory } from "@/lib/users";
@@ -16,7 +17,7 @@ import AllTasksView from "./AllTasksView";
 
 async function HeaderAccountMenu() {
   const user = await getSessionUser();
-  return <AccountMenu username={user?.username} />;
+  return <AccountMenu username={user?.username} showWorkspaceLinks={false} />;
 }
 
 export const metadata = { title: "Task Overview" };
@@ -25,11 +26,13 @@ export default async function TaskOverviewPage() {
   const user = await getSessionUser();
   if (!user) return <SignInPage />;
   const isAdmin = isAdminUser(user);
+  if (isAdmin) redirect("/admin");
 
   type OverviewTask = {
     id: string;
     title: string;
     description: string;
+    projectName: string;
     status: TaskStatus;
     priority: "high" | "medium" | "low";
     progress: number;
@@ -67,6 +70,7 @@ export default async function TaskOverviewPage() {
         id: r._id.toString(),
         title: String(r.title),
         description: typeof r.description === "string" ? r.description : "",
+        projectName: typeof r.projectName === "string" ? r.projectName : "",
         status: taskStatus,
         priority: isTaskPriority(r.priority) ? r.priority : "low",
         progress: resolveTaskProgress(r.progress, taskStatus, Boolean(r.completed)),
@@ -92,7 +96,7 @@ export default async function TaskOverviewPage() {
 
   return (
     <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
-      <Sidebar activeModule="task" isAdmin={isAdmin} />
+      <Sidebar activeModule="task" isAdmin={isAdmin} navigationMode="user" />
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">

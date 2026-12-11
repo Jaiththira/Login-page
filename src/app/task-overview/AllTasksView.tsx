@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { TaskStatusIcon, type TaskStatus } from "../users/Sidebar";
+import type { TaskStatus } from "../users/Sidebar";
 import {
   deriveStatusFromProgress,
   formatDateDMY,
@@ -14,6 +14,7 @@ type OverviewTask = {
   id: string;
   title: string;
   description: string;
+  projectName?: string;
   status: TaskStatus;
   priority: "high" | "medium" | "low";
   progress: number;
@@ -55,8 +56,6 @@ const statusLabels: Record<string, string> = {
   completed: "Completed",
 };
 
-const priorityWeights = { high: 100, medium: 60, low: 30 };
-
 export default function AllTasksView({
   tasks: initialTasks,
   accounts = [],
@@ -73,7 +72,7 @@ export default function AllTasksView({
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-  const [groupBy, setGroupBy] = useState<"status" | "priority" | "assignee">("status");
+  const [groupBy, setGroupBy] = useState<"status" | "priority" | "assignee" | "project">("status");
   const [errorMessage, setErrorMessage] = useState("");
   const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
@@ -144,7 +143,7 @@ export default function AllTasksView({
       const matchStatus = statusFilter === "all" || t.status === statusFilter;
       const matchPriority = priorityFilter === "all" || t.priority === priorityFilter;
       const matchAssignee =
-        assigneeFilter === "all" || t.assigneeId === assigneeFilter;
+        !isAdmin || assigneeFilter === "all" || t.assigneeId === assigneeFilter;
       const matchSearch =
         !q ||
         t.title.toLowerCase().includes(q) ||
@@ -152,7 +151,7 @@ export default function AllTasksView({
         t.description.toLowerCase().includes(q);
       return matchStatus && matchPriority && matchAssignee && matchSearch;
     });
-  }, [tasks, statusFilter, priorityFilter, assigneeFilter, search]);
+  }, [tasks, statusFilter, priorityFilter, assigneeFilter, search, isAdmin]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, OverviewTask[]>();
@@ -162,7 +161,9 @@ export default function AllTasksView({
           ? task.status
           : groupBy === "priority"
             ? task.priority
-            : task.assigneeUsername || "Unassigned";
+            : groupBy === "project"
+              ? task.projectName || "No project"
+              : task.assigneeUsername || "Unassigned";
       const existing = map.get(key) ?? [];
       map.set(key, [...existing, task]);
     }
@@ -177,32 +178,6 @@ export default function AllTasksView({
     return new Map([...map.entries()].sort((a, b) => a[0].localeCompare(b[0])));
   }, [filtered, groupBy]);
 
-  const stats = useMemo(() => ({
-    total: tasks.length,
-    completed: tasks.filter((t) => t.status === "completed").length,
-    overdue: tasks.filter(isOverdue).length,
-    inProgress: tasks.filter((t) => t.status === "in-progress").length,
-    avgProgress: tasks.length
-      ? Math.round(tasks.reduce((s, t) => s + t.progress, 0) / tasks.length)
-      : 0,
-    totalScore: tasks.reduce((s, t) => s + Math.round((priorityWeights[t.priority] * t.progress) / 100), 0),
-  }), [tasks, isOverdue]);
-
-  const submoduleSummaries = useMemo(() => {
-    const submodules: { key: TaskStatus; label: string; desc: string }[] = [
-      { key: "pending", label: "Pending", desc: "Tasks assigned and ready to start" },
-      { key: "in-progress", label: "In Progress", desc: "Tasks currently being worked on" },
-      { key: "completed", label: "Completed", desc: "Finished and verified tasks" },
-    ];
-    return submodules.map((sub) => {
-      const list = tasks.filter((t) => t.status === sub.key);
-      const avg = list.length
-        ? Math.round(list.reduce((s, t) => s + t.progress, 0) / list.length)
-        : 0;
-      return { ...sub, count: list.length, avgProgress: avg };
-    });
-  }, [tasks]);
-
   const assigneeOptions = useMemo(() => {
     if (accounts.length > 0) return accounts;
     const map = new Map<string, string>();
@@ -216,72 +191,6 @@ export default function AllTasksView({
 
   return (
     <div className="p-4 sm:p-6 lg:p-7">
-      {/* Submodule Overall View */}
-      <section aria-label="Task submodules overview" className="mb-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold text-[#252a32]">Task Submodules — Overall View</h2>
-            <p className="text-[11px] text-[#8e949e]">
-              Summary across all task submodules; click any submodule to access assigned users, tasks, and progress.
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="rounded-lg bg-[#4e86e8] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3e76ce]"
-          >
-            Open Task Board
-          </Link>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {submoduleSummaries.map((sub) => {
-            const sc = statusColors[sub.key];
-            return (
-              <Link
-                key={sub.key}
-                href={`/?status=${sub.key}`}
-                className="group rounded-xl border border-[#edf0f4] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-md"
-              >
-                <div className="flex items-center justify-between">
-                  <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${sc.bg} ${sc.text}`}>
-                    <TaskStatusIcon status={sub.key} className="size-3.5" />
-                    {sub.label}
-                  </span>
-                  <span className="text-xl font-bold text-[#252a32]">{sub.count}</span>
-                </div>
-                <p className="mt-2.5 text-[11px] text-[#8e949e]">{sub.desc}</p>
-                <div className="mt-3 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#edf0f4]">
-                    <div
-                      className="h-full rounded-full bg-[#4e86e8] transition-all"
-                      style={{ width: `${sub.avgProgress}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-semibold text-[#616773]">{sub.avgProgress}%</span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {[
-          { label: "Total Tasks", value: stats.total, color: "text-[#4e86e8]" },
-          { label: "Completed", value: stats.completed, color: "text-[#22bba8]" },
-          { label: "In Progress", value: stats.inProgress, color: "text-[#35a8db]" },
-          { label: "Overdue", value: stats.overdue, color: "text-[#e1556c]" },
-          { label: "Avg Progress", value: `${stats.avgProgress}%`, color: "text-[#8b6fe8]" },
-          { label: "Total Score", value: `${stats.totalScore}`, color: "text-[#f3aa43]" },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="rounded-xl border border-[#edf0f4] bg-white p-4">
-            <p className="text-xs text-[#8e949e]">{label}</p>
-            <p className={`mt-1.5 text-2xl font-bold ${color}`}>{value}</p>
-          </div>
-        ))}
-      </section>
-
       {errorMessage && (
         <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-xs text-red-700">
           {errorMessage}
@@ -300,19 +209,21 @@ export default function AllTasksView({
           />
         </label>
 
-        <select
-          aria-label="Filter by assigned user"
-          value={assigneeFilter}
-          onChange={(e) => setAssigneeFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#e9ecf1] bg-white px-3 text-xs text-[#616773]"
-        >
-          <option value="all">All Assigned Users</option>
-          {assigneeOptions.map((acc) => (
-            <option key={acc.id} value={acc.id}>
-              {acc.username}
-            </option>
-          ))}
-        </select>
+          {isAdmin && (
+            <select
+              aria-label="Filter by assigned user"
+              value={assigneeFilter}
+              onChange={(e) => setAssigneeFilter(e.target.value)}
+              className="h-9 rounded-lg border border-[#e9ecf1] bg-white px-3 text-xs text-[#616773]"
+            >
+              <option value="all">All Assigned Users</option>
+              {assigneeOptions.map((acc) => (
+                <option key={acc.id} value={acc.id}>
+                  {acc.username}
+                </option>
+              ))}
+            </select>
+          )}
 
         <div className="flex flex-wrap gap-1 rounded-lg border border-[#e9ecf1] bg-white p-1">
           {(["all", "pending", "in-progress", "completed"] as Filter[]).map((s) => (
@@ -342,7 +253,7 @@ export default function AllTasksView({
 
         <div className="ml-auto flex items-center gap-2 text-xs text-[#777d88]">
           <span>Group by:</span>
-          {(["status", "priority", "assignee"] as const).map((g) => (
+          {(["status", "priority", "assignee", "project"] as const).map((g) => (
             <button
               key={g}
               type="button"
@@ -370,7 +281,9 @@ export default function AllTasksView({
                   <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${sc ? `${sc.bg} ${sc.text}` : "bg-[#f0f2f6] text-[#4b525e]"}`}>
                     {groupBy === "status"
                       ? statusLabels[groupKey] ?? groupKey
-                      : groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}
+                      : groupBy === "project"
+                        ? groupKey
+                        : groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}
                   </span>
                   <span className="text-xs text-[#a1a6af]">{groupTasks.length} task{groupTasks.length !== 1 ? "s" : ""}</span>
                 </div>
@@ -399,6 +312,11 @@ export default function AllTasksView({
                           >
                             <td className="px-4 py-3">
                               <p className="font-semibold text-[#252a32]">{task.title}</p>
+                              {task.projectName && (
+                                <p className="mt-0.5 text-[10px] font-medium text-[#4e86e8]">
+                                  Project: {task.projectName}
+                                </p>
+                              )}
                               {task.description && (
                                 <p className="mt-0.5 line-clamp-1 text-[10px] text-[#9da2aa]">{task.description}</p>
                               )}

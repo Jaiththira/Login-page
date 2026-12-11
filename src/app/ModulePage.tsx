@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { notFound, redirect } from "next/navigation";
+import { getSessionUser, isAdminUser } from "@/lib/auth";
 import clientPromise from "@/lib/mongodb";
 import ModuleDataView, {
   type ModuleRecord,
@@ -11,9 +11,14 @@ import AccountMenu from "./users/AccountMenu";
 import BackModuleButton from "./users/BackModuleButton";
 import Sidebar, { ModuleIcon, type ModuleKey } from "./users/Sidebar";
 
-const modules: Record<
+type WorkspaceModuleKey = Exclude<
   ModuleKey,
-  { title: string; description: string; detail: string; icon: ModuleKey; href: string }
+  "adminUsers" | "adminProjects" | "preferences"
+>;
+
+const modules: Record<
+  WorkspaceModuleKey,
+  { title: string; description: string; detail: string; icon: WorkspaceModuleKey; href: string }
 > = {
   dashboard: {
     title: "Dashboard",
@@ -107,7 +112,14 @@ type ModulePageProps = {
 
 async function HeaderAccountMenu() {
   const user = await getSessionUser();
-  return <AccountMenu username={user?.username} />;
+  return (
+    <AccountMenu
+      username={user?.username}
+      logoutAction="/api/admin/logout"
+      signInHref="/admin/login"
+      showWorkspaceLinks={false}
+    />
+  );
 }
 
 const BADGE_STYLES: Record<string, string> = {
@@ -282,7 +294,10 @@ export default async function ModulePage({ module }: ModulePageProps) {
   if (!Object.hasOwn(modules, module)) notFound();
 
   const sessionUser = await getSessionUser();
-  const moduleKey = module as ModuleKey;
+  if (!sessionUser) redirect("/login");
+  if (!isAdminUser(sessionUser)) redirect("/dashboard");
+
+  const moduleKey = module as WorkspaceModuleKey;
   const content = modules[moduleKey];
   const seededRecords = isSeededModule(moduleKey)
     ? await fetchModuleRecords(moduleKey)
@@ -290,11 +305,15 @@ export default async function ModulePage({ module }: ModulePageProps) {
 
   return (
     <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
-      <Sidebar activeModule={moduleKey} />
+      <Sidebar
+        activeModule={moduleKey}
+        isAdmin
+        navigationMode="admin"
+      />
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
-            <BackModuleButton fallbackHref="/dashboard" />
+            <BackModuleButton fallbackHref="/admin" />
             <h1 className="text-base font-bold">{content.title}</h1>
           </div>
           <Suspense fallback={<div className="size-9 rounded-full bg-[#edf3ff]" />}>

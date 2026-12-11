@@ -16,7 +16,15 @@ import CalendarView from "./CalendarView";
 
 async function HeaderAccountMenu() {
   const user = await getSessionUser();
-  return <AccountMenu username={user?.username} />;
+  const isAdmin = isAdminUser(user);
+  return (
+    <AccountMenu
+      username={user?.username}
+      logoutAction={isAdmin ? "/api/admin/logout" : "/api/logout"}
+      signInHref={isAdmin ? "/admin/login" : "/login"}
+      showWorkspaceLinks={!isAdmin}
+    />
+  );
 }
 
 export const metadata = { title: "Calendar" };
@@ -43,6 +51,7 @@ export default async function CalendarPage() {
     priority: "high" | "medium" | "low";
     progress: number;
     dueDate: string;
+    projectName: string;
     assignedDate: string;
     workDate: string;
     completedDate: string;
@@ -69,13 +78,14 @@ export default async function CalendarPage() {
     accounts = isAdmin
       ? userDirectory.map(({ id, username }) => ({ id, username }))
       : [{ id: user.id, username: user.username }];
-    const usernameById = new Map(accounts.map((u) => [u.id, u.username]));
+    const usernameById = new Map(userDirectory.map((u) => [u.id, u.username]));
+    if (isAdmin) usernameById.set(user.id, user.username);
 
     tasks = records
       .filter((r) => (typeof r.dueDate === "string" && r.dueDate) || r.createdAt)
       .map((r) => {
         const taskStatus: TaskStatus = r.completed ? "completed" : normalizeTaskStatus(r.status, r.progress);
-        const assignedDate = toIsoDate(r.createdAt);
+        const assignedDate = toIsoDate(r.assignedAt ?? r.createdAt);
         const workDate = toIsoDate(r.updatedAt) || assignedDate;
         const completedDate = toIsoDate(r.completedAt) || (taskStatus === "completed" ? workDate : "");
         return {
@@ -86,11 +96,14 @@ export default async function CalendarPage() {
           priority: isTaskPriority(r.priority) ? r.priority : "low",
           progress: resolveTaskProgress(r.progress, taskStatus, Boolean(r.completed)),
           dueDate: typeof r.dueDate === "string" ? r.dueDate : "",
+          projectName: typeof r.projectName === "string" ? r.projectName : "",
           assignedDate,
           workDate,
           completedDate,
           assigneeUsername:
-            typeof r.assigneeUsername === "string" ? r.assigneeUsername : user.username,
+            typeof r.assigneeUsername === "string"
+              ? r.assigneeUsername
+              : (usernameById.get(String(r.assigneeId ?? "")) ?? user.username),
           assignedByUsername:
             typeof r.userId === "string" ? (usernameById.get(r.userId) ?? "") : "",
           assigneeId:
@@ -103,18 +116,22 @@ export default async function CalendarPage() {
 
   return (
     <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
-      <Sidebar activeModule="calendar" isAdmin={isAdmin} />
+      <Sidebar
+        activeModule="calendar"
+        isAdmin={isAdmin}
+        navigationMode={isAdmin ? "admin" : "user"}
+      />
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
-            <BackModuleButton fallbackHref="/dashboard" />
+            <BackModuleButton fallbackHref={isAdmin ? "/admin" : "/dashboard"} />
             <h1 className="text-base font-bold">Calendar</h1>
           </div>
           <Suspense fallback={<div className="size-9 rounded-full bg-[#edf3ff]" />}>
             <HeaderAccountMenu />
           </Suspense>
         </header>
-        <CalendarView tasks={tasks} accounts={accounts} />
+        <CalendarView tasks={tasks} accounts={accounts} isAdmin={isAdmin} />
       </div>
     </main>
   );

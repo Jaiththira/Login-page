@@ -198,6 +198,7 @@ async function syncScores(db) {
 
 async function main() {
   loadEnvLocal();
+  const targetUsername = process.argv[2]?.trim();
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("Missing MONGODB_URI in .env.local");
 
@@ -216,7 +217,20 @@ async function main() {
     // 1. Ensure admin user exists
     let adminUser = await usersCollection.findOne({ username: "admin" });
     if (!adminUser) {
-      const passwordHash = await hash("Admin@123456", 12);
+      if (targetUsername) {
+        throw new Error("Cannot seed one user's tasks without an existing admin account.");
+      }
+      const initialPassword = process.env.ADMIN_SEED_PASSWORD;
+      if (
+        !initialPassword ||
+        initialPassword.length < 12 ||
+        Buffer.byteLength(initialPassword) > 72
+      ) {
+        throw new Error(
+          "Set ADMIN_SEED_PASSWORD to a password of 12-72 bytes before creating the admin account.",
+        );
+      }
+      const passwordHash = await hash(initialPassword, 12);
       const insertAdmin = await usersCollection.insertOne({
         username: "admin",
         passwordHash,
@@ -224,7 +238,7 @@ async function main() {
         createdAt: new Date(),
       });
       adminUser = { _id: insertAdmin.insertedId, username: "admin", role: "admin" };
-      console.log("Created admin user (username: admin / password: Admin@123456).");
+      console.log("Created the admin account using ADMIN_SEED_PASSWORD.");
     } else if (adminUser.role !== "admin") {
       await usersCollection.updateOne({ _id: adminUser._id }, { $set: { role: "admin" } });
     }
@@ -232,10 +246,20 @@ async function main() {
     const adminId = adminUser._id.toString();
 
     // 2. Fetch all non-admin users
-    const targetUsers = await usersCollection
-      .find({ username: { $ne: "admin" } }, { projection: { _id: 1, username: 1 } })
-      .sort({ createdAt: 1 })
-      .toArray();
+    let targetUsers;
+    if (targetUsername) {
+      const target = await usersCollection.findOne(
+        { username: targetUsername, role: { $ne: "admin" } },
+        { projection: { _id: 1, username: 1 } },
+      );
+      if (!target) throw new Error(`Regular user "${targetUsername}" was not found.`);
+      targetUsers = [target];
+    } else {
+      targetUsers = await usersCollection
+        .find({ username: { $ne: "admin" } }, { projection: { _id: 1, username: 1 } })
+        .sort({ createdAt: 1 })
+        .toArray();
+    }
 
     if (targetUsers.length === 0) {
       console.log("No non-admin users found to assign tasks to.");
