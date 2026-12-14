@@ -123,34 +123,34 @@ async function HeaderAccountMenu() {
 }
 
 const BADGE_STYLES: Record<string, string> = {
-  new: "bg-[#edf3ff] text-[#3e76ce]",
-  contacted: "bg-[#e8f6fc] text-[#258bb8]",
-  qualified: "bg-[#fef5e6] text-[#c07a10]",
-  won: "bg-[#e7f8f6] text-[#1d9f94]",
-  enterprise: "bg-[#f3eeff] text-[#7557d8]",
-  growth: "bg-[#e7f8f6] text-[#1d9f94]",
-  startup: "bg-[#fef5e6] text-[#c07a10]",
-  partner: "bg-[#edf3ff] text-[#3e76ce]",
-  sprint: "bg-[#e8f6fc] text-[#258bb8]",
-  performance: "bg-[#e7f8f6] text-[#1d9f94]",
-  security: "bg-[#fdeaf0] text-[#d6426d]",
-  finance: "bg-[#fef5e6] text-[#c07a10]",
-  velocity: "bg-[#e8f6fc] text-[#258bb8]",
-  productivity: "bg-[#e7f8f6] text-[#1d9f94]",
-  quality: "bg-[#f3eeff] text-[#7557d8]",
-  engagement: "bg-[#fef5e6] text-[#c07a10]",
-  meeting: "bg-[#edf3ff] text-[#3e76ce]",
-  design: "bg-[#f3eeff] text-[#7557d8]",
-  engineering: "bg-[#e8f6fc] text-[#258bb8]",
-  process: "bg-[#e7f8f6] text-[#1d9f94]",
-  connected: "bg-[#e7f8f6] text-[#1d9f94]",
-  storage: "bg-[#edf3ff] text-[#3e76ce]",
-  webhook: "bg-[#f3eeff] text-[#7557d8]",
-  available: "bg-[#fef5e6] text-[#c07a10]",
-  unread: "bg-[#fdeaf0] text-[#d6426d]",
-  mention: "bg-[#edf3ff] text-[#3e76ce]",
-  alert: "bg-[#fef5e6] text-[#c07a10]",
-  update: "bg-[#e7f8f6] text-[#1d9f94]",
+  new: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
+  contacted: "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
+  qualified: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  won: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
+  enterprise: "bg-[var(--badge-violet-bg)] text-[var(--badge-violet-text)]",
+  growth: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
+  startup: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  partner: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
+  sprint: "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
+  performance: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
+  security: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  finance: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  velocity: "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
+  productivity: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
+  quality: "bg-[var(--badge-violet-bg)] text-[var(--badge-violet-text)]",
+  engagement: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  meeting: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
+  design: "bg-[var(--badge-violet-bg)] text-[var(--badge-violet-text)]",
+  engineering: "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
+  process: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
+  connected: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
+  storage: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
+  webhook: "bg-[var(--badge-violet-bg)] text-[var(--badge-violet-text)]",
+  available: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  unread: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  mention: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
+  alert: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  update: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 function isSeededModule(key: ModuleKey): key is SeededModuleKey {
@@ -189,7 +189,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
           subtitle: String(doc.company ?? ""),
           filterKey: status,
           filterLabel: cap(status),
-          badgeStyle: BADGE_STYLES[status] ?? "bg-[#f4f6fa] text-[#616773]",
+          badgeStyle: BADGE_STYLES[status] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
           primaryStat: String(doc.value ?? "$0"),
           secondaryStat: String(doc.source ?? "Direct"),
           metaLeft: String(doc.email ?? ""),
@@ -204,7 +204,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
           subtitle: String(doc.industry ?? ""),
           filterKey: tier,
           filterLabel: cap(tier),
-          badgeStyle: BADGE_STYLES[tier] ?? "bg-[#f4f6fa] text-[#616773]",
+          badgeStyle: BADGE_STYLES[tier] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
           primaryStat: String(doc.revenue ?? "—"),
           secondaryStat: `${String(doc.employees ?? "0")} staff`,
           metaLeft: `Contact: ${String(doc.contact ?? "—")}`,
@@ -219,7 +219,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
           subtitle: String(doc.summary ?? ""),
           filterKey: category,
           filterLabel: cap(category),
-          badgeStyle: BADGE_STYLES[category] ?? "bg-[#f4f6fa] text-[#616773]",
+          badgeStyle: BADGE_STYLES[category] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
           primaryStat: String(doc.metric ?? "—"),
           secondaryStat: String(doc.period ?? ""),
           metaLeft: `By ${String(doc.author ?? "team")}`,
@@ -234,7 +234,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
           subtitle: String(doc.summary ?? ""),
           filterKey: category,
           filterLabel: cap(category),
-          badgeStyle: BADGE_STYLES[category] ?? "bg-[#f4f6fa] text-[#616773]",
+          badgeStyle: BADGE_STYLES[category] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
           primaryStat: cap(category),
           secondaryStat: String(doc.updatedAt ?? ""),
           metaLeft: `Author: ${String(doc.author ?? "team")}`,
@@ -249,7 +249,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
           subtitle: String(doc.detail ?? ""),
           filterKey: category,
           filterLabel: String(doc.status ?? cap(category)),
-          badgeStyle: BADGE_STYLES[category] ?? "bg-[#f4f6fa] text-[#616773]",
+          badgeStyle: BADGE_STYLES[category] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
           primaryStat: String(doc.provider ?? "Service"),
           secondaryStat: String(doc.syncRate ?? "Manual"),
           metaLeft: `Category: ${cap(category)}`,
@@ -264,7 +264,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
           subtitle: String(doc.detail ?? ""),
           filterKey: category,
           filterLabel: cap(category),
-          badgeStyle: BADGE_STYLES[category] ?? "bg-[#f4f6fa] text-[#616773]",
+          badgeStyle: BADGE_STYLES[category] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
           primaryStat: String(doc.sender ?? "System"),
           secondaryStat: String(doc.time ?? "Just now"),
           metaLeft: `From ${String(doc.sender ?? "System")}`,
@@ -278,7 +278,7 @@ async function fetchModuleRecords(moduleKey: SeededModuleKey): Promise<ModuleRec
         subtitle: String(doc.detail ?? ""),
         filterKey: category,
         filterLabel: cap(category),
-        badgeStyle: BADGE_STYLES[category] ?? "bg-[#f4f6fa] text-[#616773]",
+        badgeStyle: BADGE_STYLES[category] ?? "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
         primaryStat: String(doc.value ?? "—"),
         secondaryStat: `Trend ${String(doc.trend ?? "0%")}`,
         metaLeft: `Target: ${String(doc.target ?? "—")}`,
@@ -304,29 +304,29 @@ export default async function ModulePage({ module }: ModulePageProps) {
     : null;
 
   return (
-    <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
+    <main className="dashboard-shell flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Sidebar
         activeModule={moduleKey}
         isAdmin
         navigationMode="admin"
       />
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-header)] px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
             <BackModuleButton fallbackHref="/admin" />
             <h1 className="text-base font-bold">{content.title}</h1>
           </div>
-          <Suspense fallback={<div className="size-9 rounded-full bg-[#edf3ff]" />}>
+          <Suspense fallback={<div className="size-9 rounded-full bg-[var(--accent-soft)]" />}>
             <HeaderAccountMenu />
           </Suspense>
         </header>
         {seededRecords !== null && isSeededModule(moduleKey) ? (
           <ModuleDataView moduleKey={moduleKey} records={seededRecords} />
         ) : moduleKey === "modules" ? (
-          <section className="p-5 sm:p-7">
+          <section className="dashboard-content p-5 sm:p-7">
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight">Workspace modules</h2>
-              <p className="mt-2 text-sm text-[#777d88]">
+              <p className="mt-2 text-sm text-[var(--text-body)]">
                 Choose a module to open and manage your workspace.
               </p>
             </div>
@@ -342,18 +342,18 @@ export default async function ModulePage({ module }: ModulePageProps) {
                   <Link
                     key={key}
                     href={item.href}
-                    className="group rounded-xl border border-[#edf0f4] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-md"
+                    className="dashboard-card group rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md"
                   >
                     <div className="mb-5 flex items-center justify-between">
-                      <span className="grid size-11 place-items-center rounded-xl bg-[#edf3ff] text-[#4e86e8]">
+                      <span className="grid size-11 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
                         <ModuleIcon module={item.icon} className="size-5" />
                       </span>
-                      <span className="text-[#a1a6af] transition group-hover:translate-x-1 group-hover:text-[#4e86e8]">
+                      <span className="text-[var(--text-faint)] transition group-hover:translate-x-1 group-hover:text-[var(--accent)]">
                         →
                       </span>
                     </div>
                     <h3 className="font-semibold">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-5 text-[#777d88]">
+                    <p className="mt-2 text-sm leading-5 text-[var(--text-body)]">
                       {item.description}
                     </p>
                   </Link>
@@ -361,22 +361,22 @@ export default async function ModulePage({ module }: ModulePageProps) {
             </div>
           </section>
         ) : (
-          <section className="p-5 sm:p-7">
+          <section className="dashboard-content p-5 sm:p-7">
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight">{content.title}</h2>
-              <p className="mt-2 text-sm text-[#777d88]">{content.description}</p>
+              <p className="mt-2 text-sm text-[var(--text-body)]">{content.description}</p>
             </div>
-            <div className="max-w-3xl rounded-xl border border-[#edf0f4] bg-white p-6 sm:p-8">
-              <span className="mb-5 grid size-12 place-items-center rounded-xl bg-[#edf3ff] text-[#4e86e8]">
+            <div className="max-w-3xl rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-6 sm:p-8">
+              <span className="mb-5 grid size-12 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
                 <ModuleIcon module={content.icon} className="size-6" />
               </span>
               <h3 className="text-lg font-semibold">{content.description}</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#777d88]">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--text-body)]">
                 {content.detail}
               </p>
               <Link
                 href="/"
-                className="mt-6 inline-flex h-10 items-center rounded-lg bg-[#4e86e8] px-4 text-sm font-semibold text-white hover:bg-[#3f75d2]"
+                className="theme-gradient-button mt-6 inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-white"
               >
                 Open task overview
               </Link>

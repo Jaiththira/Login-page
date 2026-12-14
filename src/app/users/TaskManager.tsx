@@ -86,17 +86,17 @@ const statusLabels: Record<TaskStatus, string> = {
 };
 
 const priorityBadgeStyles: Record<TaskPriority, string> = {
-  high: "bg-[#fdeaf0] text-[#d6426d]",
-  medium: "bg-[#fef5e6] text-[#d6881f]",
-  low: "bg-[#e7f8f6] text-[#1d9f94]",
+  high: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  medium: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  low: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 const statusIconStyles: Record<TaskStatus, string> = {
-  pending: "bg-[#edf3ff] text-[#4f86e8]",
-  scheduled: "bg-[#edf3ff] text-[#4f86e8]",
-  "in-progress": "bg-[#e8f6fc] text-[#35a8db]",
-  review: "bg-[#fef5e6] text-[#f1ad42]",
-  completed: "bg-[#e7f8f6] text-[#22bba8]",
+  pending: "bg-[var(--accent-soft)] text-[var(--accent)]",
+  scheduled: "bg-[var(--accent-soft)] text-[var(--accent)]",
+  "in-progress": "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
+  review: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  completed: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 const boardColumns: TaskStatus[] = [
@@ -557,9 +557,9 @@ export default function TaskManager({
         key: "task",
         label: "Task",
         href: "/task-overview",
-        iconColor: "bg-[#e7f8f6] text-[#22bba8]",
+        iconColor: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
         badge: `${taskCounts.completed}/${taskCounts.total} done`,
-        badgeStyle: "bg-[#e7f8f6] text-[#1d9f94]",
+        badgeStyle: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
         headline: `${taskCounts.total} total tasks`,
         detail: `${taskCounts.inProgress} in progress · ${taskCounts.pending} pending`,
       },
@@ -567,12 +567,12 @@ export default function TaskManager({
         key: "calendar",
         label: "Calendar",
         href: "/calendar",
-        iconColor: "bg-[#edf3ff] text-[#4e86e8]",
+        iconColor: "bg-[var(--accent-soft)] text-[var(--accent)]",
         badge: overdueCount > 0 ? `${overdueCount} overdue` : "On track",
         badgeStyle:
           overdueCount > 0
-            ? "bg-[#fdeaf0] text-[#d6426d]"
-            : "bg-[#edf3ff] text-[#3e76ce]",
+            ? "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]"
+            : "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
         headline: `${withDueDate.length} scheduled dates`,
         detail: `${upcomingCount} upcoming · ${overdueCount} past due deadline`,
       },
@@ -580,9 +580,9 @@ export default function TaskManager({
         key: "reports",
         label: "Reports",
         href: "/reports",
-        iconColor: "bg-[#f3eeff] text-[#8b6fe8]",
+        iconColor: "bg-[var(--badge-violet-bg)] text-[var(--badge-violet-text)]",
         badge: `${myScore.efficiency}% efficiency`,
-        badgeStyle: "bg-[#f3eeff] text-[#7557d8]",
+        badgeStyle: "bg-[var(--badge-violet-bg)] text-[var(--badge-violet-text)]",
         headline: `${teamStats.totalScore} team pts`,
         detail: teamStats.topUser
           ? `Top scorer: ${teamStats.topUser.username} (${teamStats.topUser.score} pts)`
@@ -592,9 +592,9 @@ export default function TaskManager({
         key: "analytics",
         label: "Analytics",
         href: "/analytics",
-        iconColor: "bg-[#e8f6fc] text-[#35a8db]",
+        iconColor: "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
         badge: `${teamStats.avgTeamProgress}% avg`,
-        badgeStyle: "bg-[#e8f6fc] text-[#258bb8]",
+        badgeStyle: "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)]",
         headline: `${priorityCounts.high} high priority`,
         detail: `${priorityCounts.medium} medium · ${priorityCounts.low} low priority tasks`,
       },
@@ -602,9 +602,9 @@ export default function TaskManager({
         key: "leads",
         label: "Leads",
         href: "/leads",
-        iconColor: "bg-[#fdeaf0] text-[#d6426d]",
+        iconColor: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
         badge: "Ready",
-        badgeStyle: "bg-[#f4f6fa] text-[#616773]",
+        badgeStyle: "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
         headline: "Lead pipeline",
         detail: "Track prospective customers & follow-ups",
       },
@@ -612,9 +612,9 @@ export default function TaskManager({
         key: "companies",
         label: "Companies",
         href: "/companies",
-        iconColor: "bg-[#fef5e6] text-[#d6881f]",
+        iconColor: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
         badge: `${companyRecords.length} companies`,
-        badgeStyle: "bg-[#fef5e6] text-[#c07a10]",
+        badgeStyle: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
         headline: `${companyRecords.length} companies`,
         detail: "Organize company & team account records",
       },
@@ -622,9 +622,9 @@ export default function TaskManager({
         key: "notes",
         label: "Notes",
         href: "/notes",
-        iconColor: "bg-[#f7f8fb] text-[#616773]",
+        iconColor: "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
         badge: `${notesCount} notes`,
-        badgeStyle: "bg-[#f4f6fa] text-[#616773]",
+        badgeStyle: "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
         headline: `${notesCount} task descriptions`,
         detail: "Shared task notes & team documentation",
       },
@@ -632,11 +632,11 @@ export default function TaskManager({
         key: "integrations",
         label: "Integrations",
         href: "/integrations",
-        iconColor: "bg-[#f7f8fb] text-[#616773]",
+        iconColor: "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
         badge: dbError ? "Check DB" : "Connected",
         badgeStyle: dbError
-          ? "bg-[#fef5e6] text-[#c07a10]"
-          : "bg-[#e7f8f6] text-[#1d9f94]",
+          ? "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]"
+          : "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
         headline: "MongoDB & Auth",
         detail: dbError
           ? "Database sync warning — check connection"
@@ -646,9 +646,9 @@ export default function TaskManager({
         key: "inbox",
         label: "Inbox",
         href: "/inbox",
-        iconColor: "bg-[#f7f8fb] text-[#616773]",
+        iconColor: "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]",
         badge: `${myTasksCount} yours`,
-        badgeStyle: "bg-[#edf3ff] text-[#3e76ce]",
+        badgeStyle: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
         headline: `${myTasksCount} assigned to you`,
         detail: `${taskCounts.completed} tasks completed`,
       },
@@ -674,11 +674,7 @@ export default function TaskManager({
   ]);
 
   return (
-    <main
-      className={`flex min-h-screen bg-[#f5f7fb] text-[#202b3d] ${
-        activeModule === "dashboard" ? "dashboard-shell" : ""
-      }`}
-    >
+    <main className="dashboard-shell flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Sidebar
         activeModule={activeModule}
         activeStatus={filter === "all" ? undefined : filter}
@@ -687,7 +683,7 @@ export default function TaskManager({
       />
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-header)] px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
             <BackModuleButton
               fallbackHref={
@@ -709,44 +705,40 @@ export default function TaskManager({
           <div className="flex items-center gap-2">
             {activeModule === "dashboard" && (
               <div
-                className="hidden items-center gap-2 rounded-lg border border-[#d8e4fa] bg-[#edf3ff] px-3 py-1.5 text-xs font-semibold text-[#3e76ce] sm:flex"
+                className="hidden items-center gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-strong)] sm:flex"
                 title="Your dynamic score updates live with task progress"
               >
                 <span>★ Dynamic Score:</span>
                 <span>{myScore.score} pts</span>
-                <span className="rounded bg-white px-1.5 py-0.5 text-[10px]">
+                <span className="rounded bg-[var(--bg-card-solid)] px-1.5 py-0.5 text-[10px] text-[var(--text-heading)]">
                   {myScore.efficiency}%
                 </span>
               </div>
             )}
-            <label className="hidden h-9 items-center gap-2 rounded-lg border border-[#edf0f4] px-3 sm:flex">
-              <span className="text-[#a1a6af]">⌕</span>
+            <label className="hidden h-9 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 sm:flex">
+              <span className="text-[var(--text-faint)]">⌕</span>
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search"
-                className="w-20 text-xs outline-none"
+                className="w-20 bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)]"
               />
             </label>
             <AccountMenu username={username} showWorkspaceLinks={false} />
           </div>
         </header>
 
-        <div
-          className={`p-4 sm:p-6 lg:p-7 ${
-            activeModule === "dashboard" ? "dashboard-content" : ""
-          }`}
-        >
+        <div className="dashboard-content p-4 sm:p-6 lg:p-7">
           {dbError && (
-            <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 shadow-sm">
+            <div className="mb-6 rounded-2xl border border-[var(--notice-warn-border)] bg-[var(--notice-warn-bg)] p-4 text-[var(--notice-warn-title)] shadow-sm">
               <div className="flex items-start gap-3">
                 <span className="text-xl">⚠️</span>
                 <div>
                   <h3 className="font-semibold text-sm">MongoDB Atlas Connection Notice</h3>
-                  <p className="mt-1 text-xs text-amber-800 leading-relaxed">
-                    Could not sync with MongoDB Atlas: <code className="rounded bg-amber-100 px-1 py-0.5">{dbError}</code>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--notice-warn-text)]">
+                    Could not sync with MongoDB Atlas: <code className="rounded bg-[var(--badge-warn-bg)] px-1 py-0.5 text-[var(--badge-warn-text)]">{dbError}</code>
                   </p>
-                  <p className="mt-2 text-xs text-amber-800">
+                  <p className="mt-2 text-xs text-[var(--notice-warn-text)]">
                     <strong>Action required:</strong> In your <a href="https://cloud.mongodb.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold">MongoDB Atlas Dashboard</a>, go to <strong>Network Access</strong> → <strong>Add IP Address</strong> → select <strong>Allow Access from Anywhere (0.0.0.0/0)</strong> or add your current IP address.
                   </p>
                 </div>
@@ -759,8 +751,8 @@ export default function TaskManager({
               className="dashboard-panel mb-5"
             >
               <div className="mb-3">
-                <h2 className="text-xs font-bold text-[#252a32]">Your Modules</h2>
-                <p className="text-[10px] text-[#8e949e]">
+                <h2 className="text-xs font-bold text-[var(--text-heading)]">Your Modules</h2>
+                <p className="text-[10px] text-[var(--text-muted)]">
                   Quick access to your assigned work and personal calendar.
                 </p>
               </div>
@@ -773,7 +765,7 @@ export default function TaskManager({
                       <Link
                         key={mod.key}
                         href={mod.href}
-                        className="dashboard-card group flex flex-col justify-between rounded-xl border border-[#edf0f4] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-md"
+                        className="dashboard-card group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md"
                       >
                         <div>
                           <div className="mb-3 flex items-center justify-between gap-2">
@@ -783,7 +775,7 @@ export default function TaskManager({
                               >
                                 <ModuleIcon module={mod.key} className="size-4" />
                               </span>
-                              <span className="text-xs font-bold text-[#252a32] group-hover:text-[#4e86e8]">
+                              <span className="text-xs font-bold text-[var(--text-heading)] group-hover:text-[var(--accent)]">
                                 {label}
                               </span>
                             </div>
@@ -793,10 +785,10 @@ export default function TaskManager({
                               {mod.badge}
                             </span>
                           </div>
-                          <p className="text-sm font-bold text-[#252a32]">{mod.headline}</p>
-                          <p className="mt-1 text-[11px] leading-4 text-[#777d88]">{mod.detail}</p>
+                          <p className="text-sm font-bold text-[var(--text-heading)]">{mod.headline}</p>
+                          <p className="mt-1 text-[11px] leading-4 text-[var(--text-body)]">{mod.detail}</p>
                         </div>
-                        <div className="mt-3 flex items-center justify-between border-t border-[#f4f6fa] pt-2.5 text-[10px] font-semibold text-[#8e949e] group-hover:text-[#4e86e8]">
+                        <div className="mt-3 flex items-center justify-between border-t border-[var(--border-divider)] pt-2.5 text-[10px] font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent)]">
                           <span>Open {label}</span>
                           <span className="transition-transform group-hover:translate-x-0.5">→</span>
                         </div>
@@ -816,14 +808,14 @@ export default function TaskManager({
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xs font-bold text-[#252a32]">All Modules Summary</h2>
-                    <p className="text-[10px] text-[#8e949e]">
+                    <h2 className="text-xs font-bold text-[var(--text-heading)]">All Modules Summary</h2>
+                    <p className="text-[10px] text-[var(--text-muted)]">
                       Live overview across every workspace module — click any card to open.
                     </p>
                   </div>
                   <Link
                     href="/modules"
-                    className="text-[11px] font-semibold text-[#4e86e8] hover:underline"
+                    className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
                   >
                     Browse all modules →
                   </Link>
@@ -833,7 +825,7 @@ export default function TaskManager({
                     <Link
                       key={mod.key}
                       href={mod.href}
-                      className="dashboard-card group flex flex-col justify-between rounded-xl border border-[#edf0f4] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-md"
+                      className="dashboard-card group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md"
                     >
                       <div>
                         <div className="mb-3 flex items-center justify-between gap-2">
@@ -843,7 +835,7 @@ export default function TaskManager({
                             >
                               <ModuleIcon module={mod.key} className="size-4" />
                             </span>
-                            <span className="text-xs font-bold text-[#252a32] group-hover:text-[#4e86e8]">
+                            <span className="text-xs font-bold text-[var(--text-heading)] group-hover:text-[var(--accent)]">
                               {mod.label}
                             </span>
                           </div>
@@ -853,10 +845,10 @@ export default function TaskManager({
                             {mod.badge}
                           </span>
                         </div>
-                        <p className="text-sm font-bold text-[#252a32]">{mod.headline}</p>
-                        <p className="mt-1 text-[11px] leading-4 text-[#777d88]">{mod.detail}</p>
+                        <p className="text-sm font-bold text-[var(--text-heading)]">{mod.headline}</p>
+                        <p className="mt-1 text-[11px] leading-4 text-[var(--text-body)]">{mod.detail}</p>
                       </div>
-                      <div className="mt-3 flex items-center justify-between border-t border-[#f4f6fa] pt-2.5 text-[10px] font-semibold text-[#8e949e] group-hover:text-[#4e86e8]">
+                      <div className="mt-3 flex items-center justify-between border-t border-[var(--border-divider)] pt-2.5 text-[10px] font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent)]">
                         <span>Open {mod.label}</span>
                         <span className="transition-transform group-hover:translate-x-0.5">→</span>
                       </div>
@@ -872,14 +864,14 @@ export default function TaskManager({
                 >
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <div>
-                      <h2 className="text-xs font-bold text-[#252a32]">Companies</h2>
-                      <p className="text-[10px] text-[#8e949e]">
+                      <h2 className="text-xs font-bold text-[var(--text-heading)]">Companies</h2>
+                      <p className="text-[10px] text-[var(--text-muted)]">
                         All company accounts available from the Companies module.
                       </p>
                     </div>
                     <Link
                       href="/companies"
-                      className="text-[11px] font-semibold text-[#4e86e8] hover:underline"
+                      className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
                     >
                       View all companies →
                     </Link>
@@ -889,22 +881,22 @@ export default function TaskManager({
                       <Link
                         key={company.id}
                         href="/companies"
-                        className="dashboard-card group rounded-xl border border-[#edf0f4] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-md"
+                        className="dashboard-card group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="truncate text-xs font-bold text-[#252a32] group-hover:text-[#4e86e8]">
+                            <h3 className="truncate text-xs font-bold text-[var(--text-heading)] group-hover:text-[var(--accent)]">
                               {company.name}
                             </h3>
-                            <p className="mt-1 truncate text-[10px] text-[#777d88]">
+                            <p className="mt-1 truncate text-[10px] text-[var(--text-body)]">
                               {company.industry || "Company"}
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-full bg-[#fef5e6] px-2 py-0.5 text-[9px] font-semibold capitalize text-[#c07a10]">
+                          <span className="shrink-0 rounded-full bg-[var(--badge-warn-bg)] px-2 py-0.5 text-[9px] font-semibold capitalize text-[var(--badge-warn-text)]">
                             {company.tier}
                           </span>
                         </div>
-                        <div className="mt-3 space-y-1 border-t border-[#f4f6fa] pt-2.5 text-[10px] text-[#777d88]">
+                        <div className="mt-3 space-y-1 border-t border-[var(--border-divider)] pt-2.5 text-[10px] text-[var(--text-body)]">
                           <p className="truncate">{company.location || "Location not set"}</p>
                           <p className="truncate">{company.contact ? `Contact: ${company.contact}` : "No contact listed"}</p>
                           <div className="flex items-center justify-between gap-2 pt-1">
@@ -927,63 +919,63 @@ export default function TaskManager({
                     label: "Total Tasks",
                     count: taskCounts.total,
                     icon: "▦",
-                    color: "text-[#4e86e8]",
+                    color: "text-[var(--accent)]",
                   },
                   {
                     label: "Pending Tasks",
                     count: taskCounts.pending,
                     icon: "◷",
-                    color: "text-[#f3aa43]",
+                    color: "text-[var(--badge-warn-text)]",
                   },
                   {
                     label: "In Progress",
                     count: taskCounts.inProgress,
                     icon: "↗",
-                    color: "text-[#35a8db]",
+                    color: "text-[var(--badge-info-text)]",
                   },
                   {
                     label: "Completed Tasks",
                     count: taskCounts.completed,
                     icon: "✓",
-                    color: "text-[#22bba8]",
+                    color: "text-[var(--badge-success-text)]",
                   },
                 ].map(({ label, count, icon, color }) => (
                   <article
                     key={label}
-                    className="dashboard-card rounded-xl border border-[#edf0f4] bg-white p-5"
+                    className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-sm text-[#777d88]">{label}</p>
+                      <p className="text-sm text-[var(--text-body)]">{label}</p>
                       <span className={`text-lg ${color}`} aria-hidden="true">
                         {icon}
                       </span>
                     </div>
-                    <p className="mt-3 text-3xl font-bold">{count}</p>
+                    <p className="mt-3 text-3xl font-bold text-[var(--text-heading)]">{count}</p>
                   </article>
                 ))}
               </section>
 
               <section
                 aria-label="Assigned users progress and status"
-                className="dashboard-panel mb-5 rounded-xl border border-[#edf0f4] bg-white p-5"
+                className="dashboard-panel mb-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
               >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xs font-bold">
+                    <h2 className="text-xs font-bold text-[var(--text-heading)]">
                       Assigned Users — Progress &amp; Status
                     </h2>
-                    <p className="mt-0.5 text-[10px] text-[#8e949e]">
+                    <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
                       Update progress and status for tasks assigned to users; dynamic scores recalculate automatically.
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#edf3ff] px-2.5 py-1 text-[10px] font-semibold text-[#4e86e8]">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]">
                     {filteredTasks.length} assigned task
                     {filteredTasks.length === 1 ? "" : "s"}
                   </span>
                 </div>
 
                 {filteredTasks.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-[#e5e9f0] px-4 py-6 text-center text-xs text-[#8e949e]">
+                  <p className="rounded-lg border border-dashed border-[var(--border-subtle)] px-4 py-6 text-center text-xs text-[var(--text-muted)]">
                     No tasks match the current filter.
                   </p>
                 ) : (
@@ -997,7 +989,7 @@ export default function TaskManager({
                       return (
                         <div
                           key={`dash-${task.id}`}
-                          className="dashboard-card grid items-center gap-3 rounded-lg border border-[#edf0f4] bg-[#fafbfd] p-3 md:grid-cols-[1.5fr_1fr_1.4fr_150px]"
+                          className="dashboard-card grid items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle-alt)] p-3 md:grid-cols-[1.5fr_1fr_1.4fr_150px]"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
                             <span
@@ -1009,7 +1001,7 @@ export default function TaskManager({
                               />
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-[#252a32]">
+                              <p className="truncate text-xs font-semibold text-[var(--text-heading)]">
                                 {task.title}
                               </p>
                               <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px]">
@@ -1019,15 +1011,15 @@ export default function TaskManager({
                                   {task.priority[0].toUpperCase() +
                                     task.priority.slice(1)}
                                 </span>
-                                <span className="font-semibold text-[#4e86e8]">
+                                <span className="font-semibold text-[var(--accent)]">
                                   +{earnedPoints}/{maxPoints} pts
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 text-xs text-[#4b525e]">
-                            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#edf3ff] text-[10px] font-bold text-[#4e86e8]">
+                          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent)]">
                               {task.assigneeUsername.slice(0, 2).toUpperCase()}
                             </span>
                             <span className="truncate text-xs font-medium">
@@ -1037,8 +1029,8 @@ export default function TaskManager({
 
                           <div className="min-w-0">
                             <div className="mb-1 flex items-center justify-between text-[10px]">
-                              <span className="text-[#777d88]">Progress</span>
-                              <span className="font-semibold text-[#252a32]">
+                              <span className="text-[var(--text-body)]">Progress</span>
+                              <span className="font-semibold text-[var(--text-heading)]">
                                 {task.progress}%
                               </span>
                             </div>
@@ -1055,9 +1047,9 @@ export default function TaskManager({
                                   Number(event.target.value),
                                 )
                               }
-                              className="h-3 w-full cursor-pointer accent-[#4e86e8]"
+                              className="h-3 w-full cursor-pointer accent-[var(--accent-solid)]"
                             />}
-                            {isAdmin && <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e6eaf2]"><div className="h-full rounded-full bg-[#4e86e8]" style={{ width: `${task.progress}%` }} /></div>}
+                            {isAdmin && <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-track)]"><div className="h-full rounded-full bg-[var(--accent-solid)]" style={{ width: `${task.progress}%` }} /></div>}
                           </div>
 
                           {!isAdmin && <select
@@ -1069,7 +1061,7 @@ export default function TaskManager({
                                 event.target.value as TaskStatus,
                               )
                             }
-                            className="h-8 w-full rounded-md border border-[#e7eaf0] bg-white px-2.5 text-[11px] text-[#4b525e]"
+                            className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 text-[11px] text-[var(--text-secondary)]"
                           >
                             {statusOptions.map(
                               ([value, label]) => (
@@ -1089,14 +1081,14 @@ export default function TaskManager({
           )}
 
           {successMessage && (
-            <p className="mb-4 rounded-lg bg-[#e7f8f6] px-4 py-3 text-xs font-semibold text-[#1d9f94]">
+            <p className="mb-4 rounded-lg bg-[var(--badge-success-bg)] px-4 py-3 text-xs font-semibold text-[var(--badge-success-text)]">
               {successMessage}
             </p>
           )}
           {errorMessage && (
             <p
               role="alert"
-              className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-xs text-red-700"
+              className="mb-4 rounded-lg bg-[var(--badge-danger-bg)] px-4 py-3 text-xs text-[var(--badge-danger-text)]"
             >
               {errorMessage}
             </p>
@@ -1104,8 +1096,8 @@ export default function TaskManager({
 
           {activeModule === "dashboard" && (
             <section className="dashboard-panel mb-5 grid gap-4 xl:grid-cols-[1.05fr_1fr_0.9fr]">
-            <div className="dashboard-card rounded-xl border border-[#edf0f4] bg-white p-5">
-              <h2 className="mb-5 text-xs font-bold">Priority Overview</h2>
+            <div className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+              <h2 className="mb-5 text-xs font-bold text-[var(--text-heading)]">Priority Overview</h2>
               <div className="mb-4 grid grid-cols-3 gap-2">
                 {[
                   ["high", "High", priorityCounts.high, "#ed5c83"],
@@ -1114,25 +1106,25 @@ export default function TaskManager({
                 ].map(([key, label, count, color]) => (
                   <div
                     key={String(key)}
-                    className="border-r border-[#f0f1f4] last:border-0"
+                    className="border-r border-[var(--border-divider)] last:border-0"
                   >
                     <div className="mb-1 flex items-baseline gap-2">
                       <span
                         className="size-2.5 rounded-[2px]"
                         style={{ background: String(color) }}
                       />
-                      <strong className="text-[23px] leading-none">
+                      <strong className="text-[23px] leading-none text-[var(--text-heading)]">
                         {String(count)}
                       </strong>
                     </div>
-                    <p className="pl-5 text-[10px] text-[#989daa]">
+                    <p className="pl-5 text-[10px] text-[var(--text-muted)]">
                       {String(label)}
                     </p>
                   </div>
                 ))}
               </div>
               <div
-                className="h-9 w-full border-y border-white"
+                className="h-9 w-full border-y border-[var(--border-divider)]"
                 style={{
                   backgroundImage:
                     "repeating-linear-gradient(90deg, #ed5c83 0 2px, transparent 2px 5px, #f3aa43 5px 7px, transparent 7px 10px, #2bbdb1 10px 12px, transparent 12px 15px)",
@@ -1140,7 +1132,7 @@ export default function TaskManager({
                   opacity: tasks.length ? 1 : 0.35,
                 }}
               />
-              <div className="mt-3 grid grid-cols-3 text-[9px] text-[#9da2aa]">
+              <div className="mt-3 grid grid-cols-3 text-[9px] text-[var(--text-faint)]">
                 <span>
                   {totalPriority
                     ? Math.round((priorityCounts.high / totalPriority) * 100)
@@ -1168,8 +1160,8 @@ export default function TaskManager({
               </div>
             </div>
 
-            <div className="dashboard-card rounded-xl border border-[#edf0f4] bg-white p-5">
-              <h2 className="mb-4 text-xs font-bold">
+            <div className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+              <h2 className="mb-4 text-xs font-bold text-[var(--text-heading)]">
                 Progress Status Overview
               </h2>
               <div className="flex items-center gap-5">
@@ -1179,12 +1171,12 @@ export default function TaskManager({
                     background: `conic-gradient(#4f86e8 0 ${(taskCounts.pending / totalPriority) * 100}%, #35a8db ${(taskCounts.pending / totalPriority) * 100}% ${((taskCounts.pending + taskCounts.inProgress) / totalPriority) * 100}%, #22bba8 ${((taskCounts.pending + taskCounts.inProgress) / totalPriority) * 100}% 100%)`,
                   }}
                 >
-                  <div className="absolute inset-[20px] rounded-full bg-white" />
+                  <div className="absolute inset-[20px] rounded-full bg-[var(--bg-card-solid)]" />
                   <div className="absolute inset-0 grid place-items-center text-center">
                     <div>
-                      <strong className="text-lg">{tasks.length}</strong>
+                      <strong className="text-lg text-[var(--text-heading)]">{tasks.length}</strong>
                       <br />
-                      <span className="text-[9px] text-[#a1a6af]">Tasks</span>
+                      <span className="text-[9px] text-[var(--text-faint)]">Tasks</span>
                     </div>
                   </div>
                 </div>
@@ -1204,14 +1196,14 @@ export default function TaskManager({
                         key={columnStatus}
                         className="flex items-center justify-between"
                       >
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-2 text-[var(--text-secondary)]">
                           <i
                             className="size-2 rounded-sm"
                             style={{ background: colors[index] }}
                           />
                           {statusLabels[columnStatus]}
                         </span>
-                        <span className="text-[#a1a6af]">{count} tasks</span>
+                        <span className="text-[var(--text-faint)]">{count} tasks</span>
                       </div>
                     );
                   })}
@@ -1220,59 +1212,59 @@ export default function TaskManager({
             </div>
 
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
-              <div className="dashboard-card rounded-xl border border-[#edf0f4] bg-white p-5">
+              <div className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[11px] font-semibold text-[#777d88]">
+                  <p className="text-[11px] font-semibold text-[var(--text-body)]">
                     Your Dynamic Score
                   </p>
-                  <span className="rounded-full bg-[#edf3ff] px-2 py-0.5 text-[9px] font-semibold text-[#4e86e8]">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[9px] font-semibold text-[var(--accent)]">
                     {myScore.efficiency}% score
                   </span>
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <strong className="text-3xl">{myScore.score}</strong>
-                    <span className="ml-1 text-[10px] text-[#a1a6af]">
+                    <strong className="text-3xl text-[var(--text-heading)]">{myScore.score}</strong>
+                    <span className="ml-1 text-[10px] text-[var(--text-faint)]">
                       / {myScore.maxScore} pts
                     </span>
                   </div>
-                  <span className="mb-1 rounded-full bg-[#dff7ec] px-2 py-1 text-[9px] font-semibold text-[#2a9c6b]">
+                  <span className="mb-1 rounded-full bg-[var(--badge-success-bg)] px-2 py-1 text-[9px] font-semibold text-[var(--badge-success-text)]">
                     {myScore.avgProgress}% avg progress
                   </span>
                 </div>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#edf0f4]">
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]">
                   <div
-                    className="h-full rounded-full bg-[#4e86e8] transition-all duration-200"
+                    className="h-full rounded-full bg-[var(--accent-solid)] transition-all duration-200"
                     style={{ width: `${myScore.efficiency}%` }}
                   />
                 </div>
-                <p className="mt-2 text-[9px] text-[#a1a6af]">
+                <p className="mt-2 text-[9px] text-[var(--text-faint)]">
                   {myScore.completedTasks} of {myScore.totalTasks} assigned
                   tasks completed
                 </p>
               </div>
 
-              <div className="dashboard-card rounded-xl border border-[#edf0f4] bg-white p-5">
+              <div className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[11px] font-semibold text-[#777d88]">
+                  <p className="text-[11px] font-semibold text-[var(--text-body)]">
                     Team Dynamic Score
                   </p>
-                  <span className="rounded-full bg-[#e7f8f6] px-2 py-0.5 text-[9px] font-semibold text-[#1d9f94]">
+                  <span className="rounded-full bg-[var(--badge-success-bg)] px-2 py-0.5 text-[9px] font-semibold text-[var(--badge-success-text)]">
                     {teamStats.userCount} users
                   </span>
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <strong className="text-3xl">{teamStats.totalScore}</strong>
-                    <span className="ml-1 text-[10px] text-[#a1a6af]">
+                    <strong className="text-3xl text-[var(--text-heading)]">{teamStats.totalScore}</strong>
+                    <span className="ml-1 text-[10px] text-[var(--text-faint)]">
                       total pts
                     </span>
                   </div>
-                  <span className="mb-1 rounded-full bg-[#edf3ff] px-2 py-1 text-[9px] font-semibold text-[#4e86e8]">
+                  <span className="mb-1 rounded-full bg-[var(--accent-soft)] px-2 py-1 text-[9px] font-semibold text-[var(--accent)]">
                     {teamStats.avgTeamProgress}% avg
                   </span>
                 </div>
-                <p className="mt-3 text-[9px] text-[#a1a6af]">
+                <p className="mt-3 text-[9px] text-[var(--text-faint)]">
                   {teamStats.topUser && teamStats.topUser.score > 0
                     ? `Top scorer: ${teamStats.topUser.username} (${teamStats.topUser.score} pts)`
                     : "Update task progress to earn live points"}
@@ -1283,11 +1275,11 @@ export default function TaskManager({
           )}
 
           {!isAdmin && activeModule === "task" && (
-            <section className="mb-4 rounded-xl border border-[#f4d8a5] bg-[#fffaf0] p-3.5">
+            <section className="mb-4 rounded-xl border border-[var(--notice-warn-border)] bg-[var(--notice-warn-bg)] p-3.5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-xs font-bold text-[#8a5c11]">Due-date reminders</h2>
-                  <p className="mt-1 text-[10px] text-[#9a7946]">
+                  <h2 className="text-xs font-bold text-[var(--notice-warn-title)]">Due-date reminders</h2>
+                  <p className="mt-1 text-[10px] text-[var(--notice-warn-text)]">
                     {reminderLoadError ||
                       (reminderPreferences.remindersEnabled
                         ? dueReminders.length
@@ -1296,7 +1288,7 @@ export default function TaskManager({
                         : "Reminders are turned off in your preferences.")}
                   </p>
                 </div>
-                <Link href="/users/preferences" className="shrink-0 text-[10px] font-semibold text-[#a16a0c] hover:underline">
+                <Link href="/users/preferences" className="shrink-0 text-[10px] font-semibold text-[var(--notice-warn-title)] hover:underline">
                   Settings
                 </Link>
               </div>
@@ -1304,9 +1296,9 @@ export default function TaskManager({
                 <ul className="mt-2 space-y-1">
                   {dueReminders.slice(0, 4).map(({ task, daysRemaining }) => (
                     <li key={task.id}>
-                      <button type="button" onClick={() => setDetailsTask(task)} className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1 text-left text-[10px] hover:bg-[#fff3d9]">
-                        <span className="min-w-0 truncate font-medium text-[#65502d]">{task.title}</span>
-                        <span className="shrink-0 text-[#9a7946]">
+                      <button type="button" onClick={() => setDetailsTask(task)} className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1 text-left text-[10px] hover:bg-[var(--badge-warn-bg)]">
+                        <span className="min-w-0 truncate font-medium text-[var(--notice-warn-title)]">{task.title}</span>
+                        <span className="shrink-0 text-[var(--notice-warn-text)]">
                           {daysRemaining < 0
                             ? `${Math.abs(daysRemaining)} day${daysRemaining === -1 ? "" : "s"} overdue`
                             : daysRemaining === 0
@@ -1322,13 +1314,13 @@ export default function TaskManager({
           )}
 
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-[#e9ecf1] bg-white px-3 sm:w-[230px]">
-              <span className="text-[#a1a6af]">⌕</span>
+            <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 sm:w-[230px]">
+              <span className="text-[var(--text-faint)]">⌕</span>
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search here..."
-                className="w-full text-xs outline-none"
+                className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)]"
               />
             </label>
             <div className="ml-auto flex flex-wrap gap-1">
@@ -1337,10 +1329,10 @@ export default function TaskManager({
                   key={item.value}
                   type="button"
                   onClick={() => setFilter(item.value)}
-                  className={`h-9 rounded-lg px-3 text-[11px] ${
+                  className={`h-9 rounded-lg px-3 text-[11px] transition ${
                     filter === item.value
-                      ? "bg-[#edf3ff] font-semibold text-[#4e86e8]"
-                      : "text-[#777d88] hover:bg-white"
+                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                      : "text-[var(--text-body)] hover:bg-[var(--bg-card)] hover:text-[var(--text-heading)]"
                   }`}
                 >
                   {item.label}
@@ -1350,23 +1342,23 @@ export default function TaskManager({
           </div>
 
           {activeModule === "task" && !isAdmin && (
-            <section aria-label="Assigned tasks" className="overflow-hidden rounded-xl border border-[#e8edf4] bg-white shadow-[0_3px_14px_rgba(27,43,67,.025)]">
-              <div className="flex items-center justify-between gap-3 border-b border-[#edf0f4] px-4 py-3">
+            <section aria-label="Assigned tasks" className="overflow-hidden rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-[0_3px_14px_rgba(27,43,67,.025)]">
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
                 <div>
-                  <h2 className="text-xs font-bold text-[#252a32]">Assigned Tasks</h2>
-                  <p className="mt-0.5 text-[10px] text-[#8e949e]">Your name, task details, and assignment dates.</p>
+                  <h2 className="text-xs font-bold text-[var(--text-heading)]">Assigned Tasks</h2>
+                  <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">Your name, task details, and assignment dates.</p>
                 </div>
-                <span className="rounded-full bg-[#edf3ff] px-2.5 py-1 text-[10px] font-semibold text-[#4e86e8]">
+                <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]">
                   {filteredTasks.length} task{filteredTasks.length === 1 ? "" : "s"}
                 </span>
               </div>
               {filteredTasks.length === 0 ? (
-                <p className="px-4 py-10 text-center text-xs text-[#8e949e]">No tasks match the current filter.</p>
+                <p className="px-4 py-10 text-center text-xs text-[var(--text-muted)]">No tasks match the current filter.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[1180px] text-xs">
                     <thead>
-                      <tr className="border-b border-[#f0f2f6] bg-[#fafbfd] text-left text-[10px] font-semibold text-[#8e949e]">
+                      <tr className="border-b border-[var(--border-divider)] bg-[var(--bg-subtle-alt)] text-left text-[10px] font-semibold text-[var(--text-muted)]">
                         <th className="px-3 py-3">User Name</th>
                         <th className="px-3 py-3">Task Title</th>
                         <th className="px-3 py-3">Description</th>
@@ -1380,20 +1372,20 @@ export default function TaskManager({
                     </thead>
                     <tbody>
                       {filteredTasks.map((task) => (
-                        <tr key={task.id} className="border-b border-[#f4f6fa] last:border-0 align-top hover:bg-[#fcfdff]">
+                        <tr key={task.id} className="border-b border-[var(--border-divider)] last:border-0 align-top hover:bg-[var(--bg-subtle)]">
                           <td className="px-3 py-3">
-                            <p className="font-semibold text-[#4e86e8]">{task.assigneeName || task.assigneeUsername || username}</p>
-                            <p className="mt-0.5 text-[10px] text-[#9da2aa]">@{task.assigneeUsername || username}</p>
+                            <p className="font-semibold text-[var(--accent)]">{task.assigneeName || task.assigneeUsername || username}</p>
+                            <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">@{task.assigneeUsername || username}</p>
                           </td>
-                          <td className="max-w-[200px] px-3 py-3 font-semibold text-[#252a32]">{task.title}</td>
-                          <td className="max-w-[260px] px-3 py-3 text-[11px] leading-4 text-[#777d88]">
+                          <td className="max-w-[200px] px-3 py-3 font-semibold text-[var(--text-heading)]">{task.title}</td>
+                          <td className="max-w-[260px] px-3 py-3 text-[11px] leading-4 text-[var(--text-body)]">
                             <p className="line-clamp-2">{task.description || "—"}</p>
-                            {task.latestComment && <p className="mt-1 line-clamp-1 text-[10px] text-[#9da2aa]">Latest update: {task.latestComment}</p>}
+                            {task.latestComment && <p className="mt-1 line-clamp-1 text-[10px] text-[var(--text-faint)]">Latest update: {task.latestComment}</p>}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-[11px] text-[#616773]">
+                          <td className="whitespace-nowrap px-3 py-3 text-[11px] text-[var(--text-secondary)]">
                             {task.assignedAt ? formatDateDMY(task.assignedAt.slice(0, 10)) : "—"}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-[11px] font-medium text-[#616773]">
+                          <td className="whitespace-nowrap px-3 py-3 text-[11px] font-medium text-[var(--text-secondary)]">
                             {task.dueDate ? formatDateDMY(task.dueDate) : "—"}
                           </td>
                           <td className="px-3 py-3">
@@ -1406,18 +1398,18 @@ export default function TaskManager({
                               aria-label={`Status for ${task.title}`}
                               value={task.status}
                               onChange={(event) => updateStatus(task, event.target.value as TaskStatus)}
-                              className="h-8 min-w-28 rounded-md border border-[#edf0f4] bg-white px-2 text-[10px] text-[#777d88]"
+                              className="h-8 min-w-28 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 text-[10px] text-[var(--text-secondary)]"
                             >
                               {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                             </select>
                           </td>
                           <td className="min-w-32 px-3 py-3">
                             <div className="mb-1 flex items-center justify-between text-[10px]">
-                              <span className="font-semibold text-[#4b525e]">{task.progress}%</span>
-                              <span className="text-[#4e86e8]">+{calculateTaskEarnedPoints(task.priority, task.progress)}/{PRIORITY_WEIGHTS[task.priority]} pts</span>
+                              <span className="font-semibold text-[var(--text-secondary)]">{task.progress}%</span>
+                              <span className="text-[var(--accent)]">+{calculateTaskEarnedPoints(task.priority, task.progress)}/{PRIORITY_WEIGHTS[task.priority]} pts</span>
                             </div>
-                            <div className="mb-1 h-1.5 overflow-hidden rounded-full bg-[#e6eaf2]">
-                              <div className="h-full rounded-full bg-[#4e86e8] transition-all duration-150" style={{ width: `${task.progress}%` }} />
+                            <div className="mb-1 h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]">
+                              <div className="h-full rounded-full bg-[var(--accent-solid)] transition-all duration-150" style={{ width: `${task.progress}%` }} />
                             </div>
                             <input
                               type="range"
@@ -1427,13 +1419,13 @@ export default function TaskManager({
                               value={task.progress}
                               aria-label={`Progress for ${task.title}`}
                               onChange={(event) => updateOwnProgress(task, Number(event.target.value))}
-                              className="h-3 w-full cursor-pointer accent-[#4e86e8]"
+                              className="h-3 w-full cursor-pointer accent-[var(--accent-solid)]"
                             />
                           </td>
                           <td className="min-w-40 px-3 py-3">
                             <div className="mb-2 flex gap-2">
-                              <button type="button" onClick={() => setDetailsTask(task)} className="text-[10px] font-medium text-[#4e86e8]">Details</button>
-                              <button type="button" onClick={() => void openTaskHistory(task)} className="text-[10px] font-medium text-[#4e86e8]">History</button>
+                              <button type="button" onClick={() => setDetailsTask(task)} className="text-[10px] font-medium text-[var(--accent)] hover:underline">Details</button>
+                              <button type="button" onClick={() => void openTaskHistory(task)} className="text-[10px] font-medium text-[var(--accent)] hover:underline">History</button>
                             </div>
                             <TaskCommentBox
                               onSubmit={(comment) => void persistTaskUpdate(task.id, { progress: task.progress, comment })}
@@ -1461,8 +1453,8 @@ export default function TaskManager({
               );
               return (
                 <div key={column} className="rounded-lg">
-                  <div className="mb-3 flex h-9 items-center gap-2 rounded-lg bg-[#f0f2f6] px-3 text-xs font-semibold">
-                    <span className="text-[#727986]">
+                  <div className="mb-3 flex h-9 items-center gap-2 rounded-lg bg-[var(--bg-muted)] px-3 text-xs font-semibold text-[var(--text-heading)]">
+                    <span className="text-[var(--text-body)]">
                       {column === "pending"
                         ? "▦"
                         : column === "in-progress"
@@ -1470,7 +1462,7 @@ export default function TaskManager({
                           : "▢"}
                     </span>
                     <span>{statusLabels[column]}</span>
-                    <span className="text-[10px] text-[#a1a6af]">
+                    <span className="text-[10px] text-[var(--text-faint)]">
                       {columnTasks.length}
                     </span>
                     {column === "pending" && filter === "pending" && (
@@ -1481,7 +1473,7 @@ export default function TaskManager({
                               key={target}
                               type="button"
                               onClick={() => setFilter(target)}
-                              className="rounded-md bg-white px-2 py-1 text-[10px] font-medium text-[#4e86e8] shadow-xs transition hover:bg-[#edf3ff]"
+                              className="rounded-md bg-[var(--bg-card-solid)] px-2 py-1 text-[10px] font-medium text-[var(--accent)] shadow-xs transition hover:bg-[var(--accent-soft)]"
                             >
                               {statusLabels[target]}
                             </button>
@@ -1493,7 +1485,7 @@ export default function TaskManager({
                       <button
                         type="button"
                         onClick={() => openCreateModal(userId, column)}
-                        className="ml-auto grid size-6 place-items-center rounded-md bg-white text-[#8e949e]"
+                        className="ml-auto grid size-6 place-items-center rounded-md bg-[var(--bg-card-solid)] text-[var(--text-muted)]"
                         title={`Add task in ${statusLabels[column]}`}
                       >
                         ＋
@@ -1508,7 +1500,7 @@ export default function TaskManager({
                     }
                   >
                     {columnTasks.length === 0 && filter !== "all" ? (
-                      <p className="col-span-full rounded-xl border border-dashed border-[#e5e9f0] bg-white px-4 py-8 text-center text-xs text-[#8e949e]">
+                      <p className="col-span-full rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-8 text-center text-xs text-[var(--text-muted)]">
                         No tasks in {statusLabels[column]} match the current filter.
                       </p>
                     ) : null}
@@ -1521,7 +1513,7 @@ export default function TaskManager({
                       return (
                         <article
                           key={task.id}
-                          className="dashboard-card rounded-lg border border-[#edf0f4] bg-white p-3 shadow-[0_2px_8px_rgba(40,48,62,0.02)]"
+                          className="dashboard-card rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3 shadow-[0_2px_8px_rgba(40,48,62,0.02)]"
                         >
                           <div className="mb-2 flex items-start justify-between gap-2">
                             <div className="flex min-w-0 items-start gap-2">
@@ -1534,7 +1526,7 @@ export default function TaskManager({
                                   className="size-3.5"
                                 />
                               </span>
-                              <h3 className="min-w-0 break-words text-[11px] font-semibold leading-4">
+                              <h3 className="min-w-0 break-words text-[11px] font-semibold leading-4 text-[var(--text-heading)]">
                                 {task.title}
                               </h3>
                             </div>
@@ -1543,7 +1535,7 @@ export default function TaskManager({
                                 <button
                                   type="button"
                                   onClick={() => setDetailsTask(task)}
-                                  className="text-[10px] font-medium text-[#4e86e8]"
+                                  className="text-[10px] font-medium text-[var(--accent)] hover:underline"
                                   aria-label={`Open details for ${task.title}`}
                                 >
                                   Details
@@ -1553,7 +1545,7 @@ export default function TaskManager({
                                 <button
                                   type="button"
                                   onClick={() => void openTaskHistory(task)}
-                                  className="text-[10px] font-medium text-[#4e86e8]"
+                                  className="text-[10px] font-medium text-[var(--accent)] hover:underline"
                                   aria-label={`View progress history for ${task.title}`}
                                   title="Progress history"
                                 >
@@ -1564,7 +1556,7 @@ export default function TaskManager({
                                 <button
                                   type="button"
                                   onClick={() => deleteTask(task.id)}
-                                  className="text-[12px] text-[#bdc1c7] hover:text-[#e1556c]"
+                                  className="text-[12px] text-[var(--text-faint)] hover:text-[var(--badge-danger-text)]"
                                   aria-label={`Delete ${task.title}`}
                                 >
                                   ×
@@ -1573,28 +1565,28 @@ export default function TaskManager({
                             </div>
                           </div>
                           {task.description && (
-                            <p className="mb-3 line-clamp-2 break-words text-[9px] leading-4 text-[#a1a5ad]">
+                            <p className="mb-3 line-clamp-2 break-words text-[9px] leading-4 text-[var(--text-body)]">
                               {task.description}
                             </p>
                           )}
                           {task.projectName && (
-                            <p className="mb-2 text-[9px] font-semibold text-[#4e86e8]">
+                            <p className="mb-2 text-[9px] font-semibold text-[var(--accent)]">
                               Project: {task.projectName}
                             </p>
                           )}
 
-                          <div className="mb-3 rounded-md bg-[#f8f9fc] p-2">
+                          <div className="mb-3 rounded-md border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-2">
                             <div className="mb-1 flex items-center justify-between text-[9px]">
-                              <span className="font-semibold text-[#616773]">
+                              <span className="font-semibold text-[var(--text-secondary)]">
                                 Progress: {task.progress}%
                               </span>
-                              <span className="font-semibold text-[#4e86e8]">
+                              <span className="font-semibold text-[var(--accent)]">
                                 +{earnedPoints}/{maxPoints} pts
                               </span>
                             </div>
-                            <div className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-[#e6eaf2]">
+                            <div className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]">
                               <div
-                                className="h-full rounded-full bg-[#4e86e8] transition-all duration-150"
+                                className="h-full rounded-full bg-[var(--accent-solid)] transition-all duration-150"
                                 style={{ width: `${task.progress}%` }}
                               />
                             </div>
@@ -1611,13 +1603,13 @@ export default function TaskManager({
                                   Number(event.target.value),
                                 )
                               }
-                              className="h-3 w-full cursor-pointer accent-[#4e86e8]"
-                            /> : <div className="h-1.5 overflow-hidden rounded-full bg-[#e6eaf2]"><div className="h-full rounded-full bg-[#4e86e8]" style={{ width: `${task.progress}%` }} /></div>}
+                              className="h-3 w-full cursor-pointer accent-[var(--accent-solid)]"
+                            /> : <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]"><div className="h-full rounded-full bg-[var(--accent-solid)]" style={{ width: `${task.progress}%` }} /></div>}
                           </div>
 
-                          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[9px] text-[#9da2aa]">
-                            <span className="flex min-w-0 items-center gap-1">
-                              <span className="size-5 shrink-0 rounded-full bg-[#edf3ff] text-center text-[8px] leading-5 text-[#4e86e8]">
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[9px] text-[var(--text-faint)]">
+                            <span className="flex min-w-0 items-center gap-1 text-[var(--text-secondary)]">
+                              <span className="size-5 shrink-0 rounded-full bg-[var(--accent-soft)] text-center text-[8px] font-semibold leading-5 text-[var(--accent-strong)]">
                                 {task.assigneeUsername
                                   .slice(0, 2)
                                   .toUpperCase()}
@@ -1627,7 +1619,7 @@ export default function TaskManager({
                                   ? task.assigneeName || task.assigneeUsername
                                   : `Assigned to ${task.assigneeName || task.assigneeUsername}`}
                                 {!isAdmin && (
-                                  <span className="ml-1 text-[#a1a6af]">
+                                  <span className="ml-1 text-[var(--text-faint)]">
                                     (@{task.assigneeUsername})
                                   </span>
                                 )}
@@ -1644,7 +1636,7 @@ export default function TaskManager({
                             </span>
                           </div>
                           {(task.assignedAt || task.dueDate || task.completedAt || task.assignedByUsername) && (
-                            <p className="mb-2 text-[9px] text-[#a1a6af]">
+                            <p className="mb-2 text-[9px] text-[var(--text-faint)]">
                               {task.assignedAt
                                 ? `Assigned: ${formatDateDMY(task.assignedAt)}`
                                 : ""}
@@ -1670,10 +1662,10 @@ export default function TaskManager({
                             <div className="mb-2 grid grid-cols-3 gap-1">
                               {(
                                 [
-                                  ["in-progress", "In Progress", "bg-[#e8f6fc] text-[#258bb8] hover:bg-[#d5effa]"],
-                                  ["review", "Review", "bg-[#fef5e6] text-[#c07a10] hover:bg-[#fde9c8]"],
+                                  ["in-progress", "In Progress", "bg-[var(--badge-info-bg)] text-[var(--badge-info-text)] hover:opacity-85"],
+                                  ["review", "Review", "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)] hover:opacity-85"],
                                   ...(isAdmin
-                                    ? [["completed", "Completed", "bg-[#e7f8f6] text-[#1d9f94] hover:bg-[#d0f2ee]"] as [TaskStatus, string, string]]
+                                    ? [["completed", "Completed", "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)] hover:opacity-85"] as [TaskStatus, string, string]]
                                     : []),
                                 ] as [TaskStatus, string, string][]
                               ).map(([nextStatus, btnLabel, btnStyle]) => (
@@ -1697,7 +1689,7 @@ export default function TaskManager({
                                 event.target.value as TaskStatus,
                               )
                             }
-                            className="h-7 w-full rounded-md border border-[#edf0f4] px-2 text-[9px] text-[#777d88]"
+                            className="h-7 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 text-[9px] text-[var(--text-secondary)]"
                           >
                             {statusOptions.map(
                               ([value, label]) => (
@@ -1707,7 +1699,7 @@ export default function TaskManager({
                               ),
                             )}
                           </select>}
-                          {task.latestComment && <p className="mt-2 rounded-md bg-[#f8f9fc] px-2 py-1.5 text-[9px] text-[#777d88]">Latest update: {task.latestComment}</p>}
+                          {task.latestComment && <p className="mt-2 rounded-md border border-[var(--border-divider)] bg-[var(--bg-subtle)] px-2 py-1.5 text-[9px] text-[var(--text-body)]">Latest update: {task.latestComment}</p>}
                           {!isAdmin && <TaskCommentBox
                             onSubmit={(comment) =>
                               void persistTaskUpdate(task.id, {
@@ -1735,11 +1727,11 @@ export default function TaskManager({
         />
       )}
       {historyTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1d2430]/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Task progress history">
-          <section className="dashboard-dialog max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4"><div><h2 className="text-base font-bold">{historyTask.title}</h2><p className="mt-1 text-xs text-[#777d88]">{historyTask.progress}% complete</p></div><button type="button" onClick={()=>setHistoryTask(null)} className="text-xl text-[#8e949e]" aria-label="Close progress history">×</button></div>
-            <h3 className="mb-3 mt-5 text-xs font-bold">Progress history</h3>
-            {taskHistory.length===0?<p className="rounded-lg bg-[#f8f9fc] p-4 text-xs text-[#8e949e]">No progress updates yet.</p>:<ol className="space-y-3">{taskHistory.map((entry)=><li key={entry.id} className="border-l-2 border-[#dbe6fa] pl-3"><div className="flex justify-between gap-3 text-[10px] text-[#8e949e]"><span className="font-semibold text-[#4e86e8]">{entry.username || username}</span><span>{new Date(entry.updatedAt).toLocaleString()}</span></div><p className="mt-1 text-xs font-semibold text-[#252a32]">{entry.progress}% · {statusLabels[entry.status as TaskStatus] ?? entry.status}</p>{entry.comment&&<p className="mt-1 text-xs text-[#777d88]">{entry.comment}</p>}</li>)}</ol>}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f0622]/55 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Task progress history">
+          <section className="dashboard-dialog max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] p-6 text-[var(--text-primary)] shadow-2xl">
+            <div className="flex items-start justify-between gap-4"><div><h2 className="text-base font-bold text-[var(--text-heading)]">{historyTask.title}</h2><p className="mt-1 text-xs text-[var(--text-body)]">{historyTask.progress}% complete</p></div><button type="button" onClick={()=>setHistoryTask(null)} className="rounded-md px-2 text-xl text-[var(--text-muted)] hover:bg-[var(--bg-hover)]" aria-label="Close progress history">×</button></div>
+            <h3 className="mb-3 mt-5 text-xs font-bold text-[var(--text-heading)]">Progress history</h3>
+            {taskHistory.length===0?<p className="rounded-lg bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-muted)]">No progress updates yet.</p>:<ol className="space-y-3">{taskHistory.map((entry)=><li key={entry.id} className="border-l-2 border-[var(--accent-border)] pl-3"><div className="flex justify-between gap-3 text-[10px] text-[var(--text-muted)]"><span className="font-semibold text-[var(--accent)]">{entry.username || username}</span><span>{new Date(entry.updatedAt).toLocaleString()}</span></div><p className="mt-1 text-xs font-semibold text-[var(--text-heading)]">{entry.progress}% · {statusLabels[entry.status as TaskStatus] ?? entry.status}</p>{entry.comment&&<p className="mt-1 text-xs text-[var(--text-body)]">{entry.comment}</p>}</li>)}</ol>}
           </section>
         </div>
       )}
@@ -1909,11 +1901,11 @@ function TaskCommentBox({ onSubmit }: { onSubmit: (comment: string) => void }) {
         onChange={(event) => setValue(event.target.value)}
         placeholder="Add an update..."
         maxLength={500}
-        className="h-7 min-w-0 flex-1 rounded-md border border-[#edf0f4] px-2 text-[9px] text-[#4b525e] outline-none focus:border-[#4e86e8]"
+        className="h-7 min-w-0 flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 text-[9px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)] focus:border-[var(--accent)]"
       />
       <button
         type="submit"
-        className="h-7 shrink-0 rounded-md bg-[#edf3ff] px-2 text-[9px] font-semibold text-[#3e76ce] hover:bg-[#dfeaff]"
+        className="h-7 shrink-0 rounded-md bg-[var(--accent-soft)] px-2.5 text-[9px] font-semibold text-[var(--accent-strong)] transition hover:bg-[var(--accent-soft-hover)]"
       >
         Post
       </button>

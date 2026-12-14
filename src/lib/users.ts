@@ -35,6 +35,7 @@ export async function getUserDirectory(): Promise<DirectoryUser[]> {
   const records = await users
     .find({ role: { $ne: "admin" }, username: { $ne: "admin" } }, { projection: { _id: 1, username: 1, name: 1, email: 1, createdAt: 1 } })
     .sort({ createdAt: -1 })
+    .maxTimeMS(10_000)
     .toArray();
 
   return records.map((user: { _id: ObjectId; username: string; name?: string; email?: string; createdAt: Date }) => ({

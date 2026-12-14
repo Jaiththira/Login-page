@@ -35,17 +35,17 @@ type Filter = "all" | TaskStatus;
 type PriorityFilter = "all" | "high" | "medium" | "low";
 
 const statusColors: Record<string, { bg: string; text: string; border: string }> = {
-  pending: { bg: "bg-[#edf3ff]", text: "text-[#4f86e8]", border: "border-[#c5d8f8]" },
-  scheduled: { bg: "bg-[#edf3ff]", text: "text-[#4f86e8]", border: "border-[#c5d8f8]" },
-  "in-progress": { bg: "bg-[#e8f6fc]", text: "text-[#35a8db]", border: "border-[#b2e1f5]" },
-  review: { bg: "bg-[#fef5e6]", text: "text-[#d6881f]", border: "border-[#fddba0]" },
-  completed: { bg: "bg-[#e7f8f6]", text: "text-[#22bba8]", border: "border-[#b2eae5]" },
+  pending: { bg: "bg-[var(--accent-soft)]", text: "text-[var(--accent-strong)]", border: "border-[var(--accent-border)]" },
+  scheduled: { bg: "bg-[var(--accent-soft)]", text: "text-[var(--accent-strong)]", border: "border-[var(--accent-border)]" },
+  "in-progress": { bg: "bg-[var(--badge-info-bg)]", text: "text-[var(--badge-info-text)]", border: "border-[var(--border-subtle)]" },
+  review: { bg: "bg-[var(--badge-warn-bg)]", text: "text-[var(--badge-warn-text)]", border: "border-[var(--border-subtle)]" },
+  completed: { bg: "bg-[var(--badge-success-bg)]", text: "text-[var(--badge-success-text)]", border: "border-[var(--border-subtle)]" },
 };
 
 const priorityColors: Record<string, string> = {
-  high: "bg-[#fdeaf0] text-[#d6426d]",
-  medium: "bg-[#fef5e6] text-[#d6881f]",
-  low: "bg-[#e7f8f6] text-[#1d9f94]",
+  high: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  medium: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  low: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 const statusLabels: Record<string, string> = {
@@ -190,22 +190,22 @@ export default function AllTasksView({
   }, [accounts, tasks]);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-7">
+    <div className="dashboard-content p-4 sm:p-6 lg:p-7">
       {errorMessage && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-xs text-red-700">
+        <p role="alert" className="mb-4 rounded-lg bg-[var(--badge-danger-bg)] px-4 py-2.5 text-xs text-[var(--badge-danger-text)]">
           {errorMessage}
         </p>
       )}
 
       {/* Controls */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-[#e9ecf1] bg-white px-3 sm:w-[220px]">
-          <span className="text-[#a1a6af]">⌕</span>
+        <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 sm:w-[220px]">
+          <span className="text-[var(--text-faint)]">⌕</span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tasks or users..."
-            className="w-full text-xs outline-none"
+            className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)]"
           />
         </label>
 
@@ -214,7 +214,7 @@ export default function AllTasksView({
               aria-label="Filter by assigned user"
               value={assigneeFilter}
               onChange={(e) => setAssigneeFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#e9ecf1] bg-white px-3 text-xs text-[#616773]"
+              className="h-9 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-secondary)]"
             >
               <option value="all">All Assigned Users</option>
               {assigneeOptions.map((acc) => (
@@ -225,40 +225,40 @@ export default function AllTasksView({
             </select>
           )}
 
-        <div className="flex flex-wrap gap-1 rounded-lg border border-[#e9ecf1] bg-white p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1">
           {(["all", "pending", "in-progress", "completed"] as Filter[]).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setStatusFilter(s)}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${statusFilter === s ? "bg-[#edf3ff] text-[#4e86e8]" : "text-[#777d88] hover:bg-[#f6f7fb]"}`}
+              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${statusFilter === s ? "bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "text-[var(--text-body)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"}`}
             >
               {s === "all" ? "All" : statusLabels[s]}
             </button>
           ))}
         </div>
 
-        <div className="flex gap-1 rounded-lg border border-[#e9ecf1] bg-white p-1">
+        <div className="flex gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1">
           {(["all", "high", "medium", "low"] as PriorityFilter[]).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setPriorityFilter(p)}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${priorityFilter === p ? "bg-[#edf3ff] text-[#4e86e8]" : "text-[#777d88] hover:bg-[#f6f7fb]"}`}
+              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${priorityFilter === p ? "bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "text-[var(--text-body)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"}`}
             >
               {p.charAt(0).toUpperCase() + p.slice(1)}
             </button>
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-2 text-xs text-[#777d88]">
+        <div className="ml-auto flex items-center gap-2 text-xs text-[var(--text-body)]">
           <span>Group by:</span>
           {(["status", "priority", "assignee", "project"] as const).map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => setGroupBy(g)}
-              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition ${groupBy === g ? "bg-[#4e86e8] text-white" : "border border-[#e9ecf1] bg-white hover:bg-[#f6f7fb]"}`}
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition ${groupBy === g ? "bg-[var(--accent-solid)] text-white" : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"}`}
             >
               {g.charAt(0).toUpperCase() + g.slice(1)}
             </button>
@@ -269,7 +269,7 @@ export default function AllTasksView({
       {/* Grouped Task List */}
       <div className="space-y-6">
         {grouped.size === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#e5e9f0] bg-white px-6 py-12 text-center text-sm text-[#8e949e]">
+          <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] px-6 py-12 text-center text-sm text-[var(--text-muted)]">
             No tasks match the current filters.
           </div>
         ) : (
@@ -278,19 +278,19 @@ export default function AllTasksView({
             return (
               <div key={groupKey}>
                 <div className="mb-2 flex items-center gap-2">
-                  <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${sc ? `${sc.bg} ${sc.text}` : "bg-[#f0f2f6] text-[#4b525e]"}`}>
+                  <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${sc ? `${sc.bg} ${sc.text}` : "bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)]"}`}>
                     {groupBy === "status"
                       ? statusLabels[groupKey] ?? groupKey
                       : groupBy === "project"
                         ? groupKey
                         : groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}
                   </span>
-                  <span className="text-xs text-[#a1a6af]">{groupTasks.length} task{groupTasks.length !== 1 ? "s" : ""}</span>
+                  <span className="text-xs text-[var(--text-faint)]">{groupTasks.length} task{groupTasks.length !== 1 ? "s" : ""}</span>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-[#edf0f4] bg-white">
+                <div className="dashboard-card overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
                   <table className="w-full min-w-[760px] text-xs">
                     <thead>
-                      <tr className="border-b border-[#f0f2f6] text-left text-[10px] font-semibold text-[#8e949e]">
+                      <tr className="border-b border-[var(--border-divider)] text-left text-[10px] font-semibold text-[var(--text-muted)]">
                         <th className="px-4 py-2.5">Task</th>
                         <th className="px-4 py-2.5">Assigned User</th>
                         <th className="px-4 py-2.5">Priority</th>
@@ -308,30 +308,30 @@ export default function AllTasksView({
                         return (
                           <tr
                             key={task.id}
-                            className="border-b border-[#f7f8fb] last:border-0 hover:bg-[#fafbfd]"
+                            className="border-b border-[var(--border-divider)] last:border-0 hover:bg-[var(--bg-subtle)]"
                           >
                             <td className="px-4 py-3">
-                              <p className="font-semibold text-[#252a32]">{task.title}</p>
+                              <p className="font-semibold text-[var(--text-heading)]">{task.title}</p>
                               {task.projectName && (
-                                <p className="mt-0.5 text-[10px] font-medium text-[#4e86e8]">
+                                <p className="mt-0.5 text-[10px] font-medium text-[var(--accent)]">
                                   Project: {task.projectName}
                                 </p>
                               )}
                               {task.description && (
-                                <p className="mt-0.5 line-clamp-1 text-[10px] text-[#9da2aa]">{task.description}</p>
+                                <p className="mt-0.5 line-clamp-1 text-[10px] text-[var(--text-faint)]">{task.description}</p>
                               )}
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-1.5">
-                                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#edf3ff] text-[9px] font-bold text-[#4e86e8]">
+                                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[9px] font-bold text-[var(--accent-strong)]">
                                   {task.assigneeUsername.slice(0, 2).toUpperCase()}
                                 </span>
                                 <div>
-                                  <p className="text-[11px] font-medium text-[#4b525e]">
+                                  <p className="text-[11px] font-medium text-[var(--text-secondary)]">
                                     {task.assigneeUsername}
                                   </p>
                                   {task.assignedByUsername && (
-                                    <p className="text-[9px] text-[#9da2aa]">
+                                    <p className="text-[9px] text-[var(--text-faint)]">
                                       by {task.assignedByUsername}
                                     </p>
                                   )}
@@ -358,21 +358,21 @@ export default function AllTasksView({
                             </td>
                             <td className="px-4 py-3">
                               {task.scheduledDate ? (
-                                <span className="text-[#4b525e]">
+                                <span className="text-[var(--text-secondary)]">
                                   {formatDateDMY(task.scheduledDate)}
                                 </span>
                               ) : (
-                                <span className="text-[#c5c9d3]">—</span>
+                                <span className="text-[var(--text-faint)]">—</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
                               {task.dueDate ? (
-                                <span className={overdue ? "font-semibold text-[#e1556c]" : "text-[#4b525e]"}>
+                                <span className={overdue ? "font-semibold text-[var(--badge-danger-text)]" : "text-[var(--text-secondary)]"}>
                                   {formatDateDMY(task.dueDate)}
                                   {overdue && " ⚠"}
                                 </span>
                               ) : (
-                                <span className="text-[#c5c9d3]">—</span>
+                                <span className="text-[var(--text-faint)]">—</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
@@ -388,17 +388,17 @@ export default function AllTasksView({
                                     onChange={(e) =>
                                       handleProgressChange(task, Number(e.target.value))
                                     }
-                                    className="h-2 w-24 cursor-pointer accent-[#4e86e8]"
+                                    className="h-2 w-24 cursor-pointer accent-[var(--accent-solid)]"
                                   />
                                 ) : (
-                                  <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#edf0f4]">
+                                  <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--bg-track)]">
                                     <div
-                                      className="h-full rounded-full bg-[#4e86e8] transition-all"
+                                      className="h-full rounded-full bg-[var(--accent-solid)] transition-all"
                                       style={{ width: `${task.progress}%` }}
                                     />
                                   </div>
                                 )}
-                                <span className="text-[10px] font-semibold text-[#4b525e]">
+                                <span className="text-[10px] font-semibold text-[var(--text-secondary)]">
                                   {task.progress}%
                                 </span>
                               </div>

@@ -1,0 +1,226 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap");
+
+/* Full-page purple night-sky background with magenta horizon glow */
+body:has(.auth-layout--night) {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 72%, rgba(217, 70, 239, 0.38), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 15% 20%, rgba(99, 102, 241, 0.25), transparent 60%),
+    linear-gradient(180deg, #120529 0%, #240b4c 38%, #4c1d7a 68%, #6b21a8 84%, #2e1065 100%);
+  min-height: 100vh;
+}
+
+/* Twinkling starfield layer */
+.night-sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.night-stars {
+  position: absolute;
+  inset: -10%;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 36px, rgba(255, 255, 255, 0.95) 98%, transparent),
+    radial-gradient(2px 2px at 110px 140px, rgba(243, 232, 255, 0.9) 98%, transparent),
+    radial-gradient(1px 1px at 185px 62px, rgba(255, 255, 255, 0.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 260px 190px, rgba(233, 213, 255, 0.85) 98%, transparent),
+    radial-gradient(1px 1px at 320px 85px, rgba(255, 255, 255, 0.75) 98%, transparent);
+  background-size: 340px 260px, 280px 220px, 210px 190px, 390px 310px, 250px 230px;
+  animation: night-twinkle 5s ease-in-out infinite alternate;
+}
+
+.night-scenery-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(220px, 38vh, 420px);
+  display: block;
+}
+
+@keyframes night-twinkle {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.72;
+  }
+}
+
+/* Frosted glass container over the night-sky background */
+.auth-layout--night {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Full glassmorphism for the right-side login panel & form */
+.auth-layout--night .auth-panel {
+  background: rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.auth-layout--night .auth-form-wrap {
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 12px 36px rgba(10, 2, 28, 0.28);
+}
+
+.auth-layout--night .auth-panel h1,
+.auth-layout--night .auth-panel h2,
+.auth-layout--night .auth-panel label {
+  color: #ffffff !important;
+}
+
+.auth-layout--night .auth-panel p,
+.auth-layout--night .auth-panel span {
+  color: rgba(243, 232, 255, 0.88);
+}
+
+.auth-layout--night .auth-panel a {
+  color: #e9d5ff !important;
+}
+
+.auth-layout--night .auth-panel a:hover {
+  color: #ffffff !important;
+  text-decoration: underline;
+}
+
+.auth-layout--night .auth-panel input[type="text"],
+.auth-layout--night .auth-panel input[type="password"],
+.auth-layout--night .auth-panel input[type="email"] {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: 9999px !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(8px);
+}
+
+.auth-layout--night .auth-panel input::placeholder {
+  color: rgba(233, 213, 255, 0.72) !important;
+}
+
+.auth-layout--night .auth-panel input:focus {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.25) !important;
+}
+
+.auth-layout--night .auth-panel button[type="submit"] {
+  background: #ffffff !important;
+  color: #3b0764 !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.auth-layout--night .auth-panel button[type="submit"]:hover {
+  background: #f3e8ff !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-layout--night {
+    background: rgba(36, 14, 70, 0.78);
+  }
+  .night-glass-card {
+    background: rgba(45, 18, 86, 0.82);
+  }
+}
+
+/* Poppins heading & tagline for left-side content */
+.night-poppins-heading {
+  font-family: "Poppins", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Frosted glass data visual card */
+.night-glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+
+.night-mini-stat {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+}
+
+/* Animated glass bar chart */
+.night-bar {
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(216, 180, 254, 0.65) 55%, rgba(139, 92, 246, 0.38) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transform-origin: bottom;
+  animation: night-bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+}
+
+.night-bar:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px rgba(233, 213, 255, 0.55);
+  filter: brightness(1.1);
+}
+
+.night-bar:nth-child(1) { animation-delay: 60ms; }
+.night-bar:nth-child(2) { animation-delay: 110ms; }
+.night-bar:nth-child(3) { animation-delay: 160ms; }
+.night-bar:nth-child(4) { animation-delay: 210ms; }
+.night-bar:nth-child(5) { animation-delay: 260ms; }
+.night-bar:nth-child(6) { animation-delay: 310ms; }
+.night-bar:nth-child(7) { animation-delay: 360ms; }
+
+@keyframes night-bar-grow {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive stacking on mobile */
+@media (max-width: 800px) {
+  .auth-layout--night {
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 28px);
+    margin: 16px auto;
+  }
+
+  .auth-layout--night .auth-story {
+    display: block;
+    min-height: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 24px 20px;
+  }
+
+  .auth-layout--night .auth-mobile-brand {
+    display: none;
+  }
+
+  .auth-layout--night .auth-panel {
+    min-height: auto;
+    padding: 28px 20px;
+  }
+}

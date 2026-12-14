@@ -157,15 +157,6 @@ export default function SignInForm({
           </span>
         </button>
       </form>
-
-      {showRegistrationLinks && (
-        <p className="mt-8 text-center text-sm text-[#78837c]">
-          New to Forma?{" "}
-          <Link href="/signup" className="font-medium text-[#24724d] hover:underline">
-            Create an account
-          </Link>
-        </p>
-      )}
     </>
   );
 }

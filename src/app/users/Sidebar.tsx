@@ -153,9 +153,9 @@ function NavContent({
     ];
 
     return (
-      <nav className="space-y-0.5 text-[13px] text-[#717783]" aria-label="Main navigation">
+      <nav className="space-y-0.5 text-[13px] text-[var(--text-secondary)]" aria-label="Main navigation">
         {!collapsed && (
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#b1b5bf]">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">
             Main menu
           </p>
         )}
@@ -170,8 +170,8 @@ function NavContent({
               aria-current={active ? "page" : undefined}
               className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
                 active
-                  ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                  : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                  ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
               }`}
             >
               <ModuleIcon module={moduleKey} />
@@ -194,8 +194,8 @@ function NavContent({
             }}
             className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 text-left transition-colors ${
               activeModule === "task"
-                ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             }`}
           >
             <ModuleIcon module="task" />
@@ -206,7 +206,7 @@ function NavContent({
                   aria-hidden="true"
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  className={`size-4 text-[#9da2aa] transition-transform duration-150 ${
+                  className={`size-4 text-[var(--text-muted)] transition-transform duration-150 ${
                     taskDropdownOpen ? "rotate-180" : ""
                   }`}
                 >
@@ -220,7 +220,7 @@ function NavContent({
             )}
           </button>
           {!collapsed && taskDropdownOpen && (
-            <div className="ml-6 mt-0.5 space-y-0.5 border-l border-[#edf0f4] pl-3">
+            <div className="ml-6 mt-0.5 space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
               {[
                 { label: "Assigned Tasks", view: "assigned", status: undefined },
                 { label: "Progress", view: "progress", status: "in-progress" as const },
@@ -237,8 +237,8 @@ function NavContent({
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-2.5 rounded-md py-1.5 pl-2 pr-3 text-xs transition-colors ${
                       active
-                        ? "bg-[#edf3ff]/70 font-semibold text-[#3e76ce]"
-                        : "text-[#9299a4] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                        ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                        : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
                     }`}
                   >
                     {status && <TaskStatusIcon status={status} className="size-3.5 shrink-0" />}
@@ -258,8 +258,8 @@ function NavContent({
             aria-current={activeModule === moduleKey ? "page" : undefined}
             className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
               activeModule === moduleKey
-                ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             }`}
           >
             <ModuleIcon module={moduleKey} />
@@ -274,9 +274,9 @@ function NavContent({
     const dashboardActive = activeModule === "dashboard";
     const calendarActive = activeModule === "calendar";
     return (
-      <nav className="space-y-0.5 text-[13px] text-[#717783]" aria-label="Main navigation">
+      <nav className="space-y-0.5 text-[13px] text-[var(--text-secondary)]" aria-label="Main navigation">
         {!collapsed && (
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#b1b5bf]">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">
             Main menu
           </p>
         )}
@@ -287,8 +287,8 @@ function NavContent({
           aria-current={dashboardActive ? "page" : undefined}
           className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
             dashboardActive
-              ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-              : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+              ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+              : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
           }`}
         >
           <ModuleIcon module="dashboard" />
@@ -301,8 +301,8 @@ function NavContent({
           aria-current={calendarActive ? "page" : undefined}
           className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
             calendarActive
-              ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-              : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+              ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+              : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
           }`}
         >
           <ModuleIcon module="calendar" />
@@ -315,8 +315,8 @@ function NavContent({
           aria-current={activeModule === "preferences" ? "page" : undefined}
           className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
             activeModule === "preferences"
-              ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-              : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+              ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+              : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
           }`}
         >
           <ModuleIcon module="preferences" />
@@ -337,8 +337,8 @@ function NavContent({
             }}
             className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 text-left transition-colors ${
               activeModule === "task"
-                ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             }`}
           >
             <ModuleIcon module="task" />
@@ -349,7 +349,7 @@ function NavContent({
                   aria-hidden="true"
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  className={`size-4 text-[#9da2aa] transition-transform duration-150 ${
+                  className={`size-4 text-[var(--text-muted)] transition-transform duration-150 ${
                     taskDropdownOpen ? "rotate-180" : ""
                   }`}
                 >
@@ -363,7 +363,7 @@ function NavContent({
             )}
           </button>
           {!collapsed && taskDropdownOpen && (
-            <div className="ml-6 mt-0.5 space-y-0.5 border-l border-[#edf0f4] pl-3">
+            <div className="ml-6 mt-0.5 space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
               {[
                 { label: "Assigned Tasks", href: "/", status: undefined },
                 { label: "Pending", href: "/?status=pending", status: "pending" as const },
@@ -381,19 +381,19 @@ function NavContent({
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-2.5 rounded-md py-1.5 pl-2 pr-3 text-xs transition-colors ${
                       active
-                        ? "bg-[#edf3ff]/70 font-semibold text-[#3e76ce]"
-                        : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                        ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
                     }`}
                   >
                     {status ? (
                       <TaskStatusIcon
                         status={status}
-                        className={`size-3.5 shrink-0 ${active ? "text-[#3e76ce]" : "text-[#b1b5bf]"}`}
+                        className={`size-3.5 shrink-0 ${active ? "text-[var(--accent-strong)]" : "text-[var(--text-faint)]"}`}
                       />
                     ) : (
                       <ModuleIcon
                         module="modules"
-                        className="size-3.5 shrink-0 text-[#9da2aa]"
+                        className="size-3.5 shrink-0 text-[var(--text-muted)]"
                       />
                     )}
                     {label}
@@ -408,9 +408,9 @@ function NavContent({
   }
 
   return (
-    <nav className="space-y-0.5 text-[13px] text-[#717783]" aria-label="Main navigation">
+    <nav className="space-y-0.5 text-[13px] text-[var(--text-secondary)]" aria-label="Main navigation">
       {!collapsed && (
-        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#b1b5bf]">
+        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">
           Main menu
         </p>
       )}
@@ -433,8 +433,8 @@ function NavContent({
                 }}
                 className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 text-left transition-colors ${
                   activeModule === key
-                    ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                    : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                    ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
                 }`}
               >
                 <ModuleIcon module={key} />
@@ -445,7 +445,7 @@ function NavContent({
                       aria-hidden="true"
                       viewBox="0 0 20 20"
                       fill="currentColor"
-                      className={`size-4 text-[#9da2aa] transition-transform duration-150 ${
+                      className={`size-4 text-[var(--text-muted)] transition-transform duration-150 ${
                         taskDropdownOpen ? "rotate-180" : ""
                       }`}
                     >
@@ -460,20 +460,20 @@ function NavContent({
               </button>
 
               {!collapsed && taskDropdownOpen && (
-                <div className="ml-6 mt-0.5 space-y-0.5 border-l border-[#edf0f4] pl-3">
+                <div className="ml-6 mt-0.5 space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
                   <Link
                     href="/task-overview"
                     onClick={onNavigate}
                     aria-current={pathname === "/task-overview" ? "page" : undefined}
                     className={`flex items-center gap-2.5 rounded-md py-1.5 pl-2 pr-3 text-xs transition-colors ${
                       pathname === "/task-overview"
-                        ? "bg-[#edf3ff]/70 font-semibold text-[#3e76ce]"
-                        : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                        ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
                     }`}
                   >
                     <ModuleIcon
                       module="modules"
-                      className={`size-3.5 shrink-0 ${pathname === "/task-overview" ? "text-[#3e76ce]" : "text-[#9da2aa]"}`}
+                      className={`size-3.5 shrink-0 ${pathname === "/task-overview" ? "text-[var(--accent-strong)]" : "text-[var(--text-muted)]"}`}
                     />
                     Overall Tasks
                   </Link>
@@ -485,13 +485,13 @@ function NavContent({
                       aria-current={activeStatus === value ? "page" : undefined}
                       className={`flex items-center gap-2.5 rounded-md py-1.5 pl-2 pr-3 text-xs transition-colors ${
                         activeStatus === value
-                          ? "bg-[#edf3ff]/70 font-semibold text-[#3e76ce]"
-                          : "text-[#9299a4] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                          ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                          : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
                       }`}
                     >
                       <TaskStatusIcon
                         status={value}
-                        className={`size-3.5 shrink-0 ${activeStatus === value ? "text-[#3e76ce]" : "text-[#b1b5bf]"}`}
+                        className={`size-3.5 shrink-0 ${activeStatus === value ? "text-[var(--accent-strong)]" : "text-[var(--text-faint)]"}`}
                       />
                       {sLabel}
                     </Link>
@@ -511,8 +511,8 @@ function NavContent({
             aria-current={activeModule === key ? "page" : undefined}
             className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
               activeModule === key
-                ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             }`}
           >
             <ModuleIcon module={key} />
@@ -523,7 +523,7 @@ function NavContent({
 
       <div className="pt-4">
         {!collapsed && (
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#b1b5bf]">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">
             Others
           </p>
         )}
@@ -536,8 +536,8 @@ function NavContent({
             aria-current={activeModule === key ? "page" : undefined}
             className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
               activeModule === key
-                ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             }`}
           >
             <ModuleIcon module={key} />
@@ -552,8 +552,8 @@ function NavContent({
             aria-current={activeModule === "admin" ? "page" : undefined}
             className={`flex w-full items-center ${collapsed ? "justify-center px-2" : "gap-3 px-3"} rounded-lg py-2.5 transition-colors ${
               activeModule === "admin"
-                ? "bg-[#edf3ff] font-semibold text-[#3e76ce]"
-                : "text-[#717783] hover:bg-[#f4f6fa] hover:text-[#252a32]"
+                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             }`}
           >
             <ModuleIcon module="admin" />
@@ -574,11 +574,11 @@ function Logo({
 }) {
   return (
     <Link href="/" onClick={onClick} className="flex items-center gap-2.5 px-1">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#4e86e8] text-white shadow-[0_4px_12px_rgba(78,134,232,0.3)]">
+      <span className="theme-gradient-button grid size-9 shrink-0 place-items-center rounded-xl text-white shadow-[0_4px_12px_rgba(139,92,246,0.25)]">
         <span className="text-[15px] font-black leading-none">F</span>
       </span>
       {!collapsed && (
-        <span className="text-[18px] font-bold tracking-tight text-[#1b2535]">Forma</span>
+        <span className="text-[18px] font-bold tracking-tight text-[var(--text-heading)]">Forma</span>
       )}
     </Link>
   );
@@ -617,7 +617,7 @@ export default function Sidebar({
     <>
       {/* ── Desktop sidebar (sticky with collapse toggle) ── */}
       <aside
-        className={`sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-[#edf0f4] bg-white py-5 transition-[width] duration-200 lg:flex ${
+        className={`sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-card-solid)] py-5 transition-[width] duration-200 lg:flex ${
           collapsed ? "w-[72px] px-2.5" : "w-[220px] px-4"
         }`}
       >
@@ -629,7 +629,7 @@ export default function Sidebar({
             aria-label={collapsed ? "Expand main menu" : "Collapse main menu"}
             title={collapsed ? "Expand main menu" : "Collapse main menu"}
             suppressHydrationWarning
-            className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#edf0f4] text-[#717783] transition hover:bg-[#f4f6fa] hover:text-[#252a32]"
+            className="grid size-8 shrink-0 place-items-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-body)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
           >
             <SidebarToggleIcon collapsed={collapsed} />
           </button>
@@ -656,7 +656,7 @@ export default function Sidebar({
         aria-label="Open main menu"
         aria-expanded={mobileOpen}
         aria-haspopup="dialog"
-        className="fixed left-4 top-4 z-40 grid size-10 place-items-center rounded-xl border border-[#edf0f4] bg-white text-[#4b525e] shadow-sm transition hover:bg-[#f4f6fa] lg:hidden"
+        className="fixed left-4 top-4 z-40 grid size-10 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] text-[var(--text-secondary)] shadow-sm transition hover:bg-[var(--bg-hover)] lg:hidden"
       >
         <svg viewBox="0 0 20 20" fill="currentColor" className="size-5" aria-hidden="true">
           <path fillRule="evenodd" d="M2 5h16a1 1 0 0 1 0 2H2a1 1 0 1 1 0-2zm0 4h16a1 1 0 0 1 0 2H2a1 1 0 1 1 0-2zm0 4h16a1 1 0 0 1 0 2H2a1 1 0 1 1 0-2z" clipRule="evenodd" />
@@ -678,14 +678,14 @@ export default function Sidebar({
             className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
           />
 
-          <aside className="relative z-10 flex h-full w-72 flex-col bg-white px-4 py-5 shadow-2xl">
+          <aside className="relative z-10 flex h-full w-72 flex-col bg-[var(--bg-card-solid)] px-4 py-5 shadow-2xl">
             <div className="mb-7 flex items-center justify-between">
               <Logo onClick={close} />
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close menu"
-                className="grid size-9 shrink-0 place-items-center rounded-xl text-[#727783] hover:bg-[#f4f6fa]"
+                className="grid size-9 shrink-0 place-items-center rounded-xl text-[var(--text-body)] hover:bg-[var(--bg-hover)]"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="size-5" aria-hidden="true">
                   <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22z" />

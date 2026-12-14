@@ -27,7 +27,7 @@ export default function BackModuleButton({
       onClick={handleBack}
       aria-label="Go to previous module"
       title="Go to previous module"
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#e7eaf0] bg-white px-2.5 text-xs font-medium text-[#616773] transition hover:border-[#cdd7ea] hover:bg-[#f6f8fc] hover:text-[#3e76ce]"
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-border)] hover:bg-[var(--bg-hover)] hover:text-[var(--accent-strong)]"
     >
       <span aria-hidden="true" className="text-sm leading-none">
         ‹

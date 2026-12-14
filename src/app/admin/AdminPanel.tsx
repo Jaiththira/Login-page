@@ -35,6 +35,7 @@ export type AdminTask = {
 type Props = {
   users: AdminUser[];
   initialTasks: AdminTask[];
+  searchQuery?: string;
   databaseError?: string | null;
   initialStatusFilter?: "all" | TaskStatus;
   taskView?: "assigned" | "progress" | "completed" | null;
@@ -49,9 +50,9 @@ const statusLabels: Record<TaskStatus, string> = {
 };
 
 const priorityBadgeStyles: Record<AdminTask["priority"], string> = {
-  high: "bg-[#fdeaf0] text-[#d6426d]",
-  medium: "bg-[#fef5e6] text-[#d6881f]",
-  low: "bg-[#e7f8f6] text-[#1d9f94]",
+  high: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  medium: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  low: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 async function getErrorMessage(response: Response) {
@@ -70,6 +71,7 @@ async function getErrorMessage(response: Response) {
 export default function AdminPanel({
   users,
   initialTasks,
+  searchQuery = "",
   databaseError,
   initialStatusFilter = "all",
   taskView = null,
@@ -90,83 +92,140 @@ export default function AdminPanel({
   const [selectedTask, setSelectedTask] = useState<AdminTask | null>(null);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [history, setHistory] = useState<Array<{id:string; username:string; status:string; progress:number; comment:string; updatedAt:string}>>([]);
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+
+  const searchedTasks = useMemo(() => {
+    if (!normalizedSearch) return tasks;
+
+    const matchingUserIds = new Set(
+      users
+        .filter((user) =>
+          [user.name, user.username, user.email].some((value) =>
+            value.toLowerCase().includes(normalizedSearch),
+          ),
+        )
+        .map((user) => user.id),
+    );
+
+    return tasks.filter((task) => {
+      const taskText = [
+        task.title,
+        task.description,
+        task.projectName,
+        task.status,
+        statusLabels[task.status],
+        task.priority,
+        task.assigneeName,
+        task.assigneeUsername,
+        task.assigneeEmail,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return (
+        taskText.includes(normalizedSearch) ||
+        matchingUserIds.has(task.assigneeId)
+      );
+    });
+  }, [normalizedSearch, tasks, users]);
+  const visibleUsers = useMemo(
+    () =>
+      normalizedSearch
+        ? users.filter((user) =>
+            [user.name, user.username, user.email].some((value) =>
+              value.toLowerCase().includes(normalizedSearch),
+            ),
+          )
+        : users,
+    [normalizedSearch, users],
+  );
 
   useEffect(() => {
     let active = true;
+    let timer: number | undefined;
     const refresh = async () => {
       try {
         const response = await fetch("/api/tasks", { cache: "no-store" });
-        if (!response.ok) return;
-        const data = await response.json() as { tasks?: Array<Record<string, unknown>> };
-        if (!active || !Array.isArray(data.tasks)) return;
-        setTasks(data.tasks.map((task) => ({
-          id: String(task.id), title: String(task.title ?? ""), description: String(task.description ?? ""),
-          projectName: String(task.projectName ?? ""),
-          status: task.status as TaskStatus, priority: task.priority as AdminTask["priority"],
-          progress: Number(task.progress ?? 0), dueDate: String(task.dueDate ?? ""),
-          startDate: String(task.startDate ?? ""), assignedAt: String(task.assignedAt ?? task.createdAt ?? ""),
-          lastUpdated: String(task.lastUpdated ?? task.updatedAt ?? ""), latestComment: String(task.latestComment ?? ""),
-          assigneeId: String(task.assigneeId ?? ""), assigneeUsername: String(task.assigneeUsername ?? ""),
-          assigneeName: String(task.assigneeName ?? task.assigneeUsername ?? ""), assigneeEmail: String(task.assigneeEmail ?? ""),
-        })));
+        if (response.ok) {
+          const data = await response.json() as { tasks?: Array<Record<string, unknown>> };
+          if (active && Array.isArray(data.tasks)) {
+            setTasks(data.tasks.map((task) => ({
+              id: String(task.id), title: String(task.title ?? ""), description: String(task.description ?? ""),
+              projectName: String(task.projectName ?? ""),
+              status: task.status as TaskStatus, priority: task.priority as AdminTask["priority"],
+              progress: Number(task.progress ?? 0), dueDate: String(task.dueDate ?? ""),
+              startDate: String(task.startDate ?? ""), assignedAt: String(task.assignedAt ?? task.createdAt ?? ""),
+              lastUpdated: String(task.lastUpdated ?? task.updatedAt ?? ""), latestComment: String(task.latestComment ?? ""),
+              assigneeId: String(task.assigneeId ?? ""), assigneeUsername: String(task.assigneeUsername ?? ""),
+              assigneeName: String(task.assigneeName ?? task.assigneeUsername ?? ""), assigneeEmail: String(task.assigneeEmail ?? ""),
+            })));
+          }
+        }
       } catch { /* Keep the last successful dashboard snapshot. */ }
+      finally {
+        if (active) timer = window.setTimeout(refresh, 4000);
+      }
     };
-    const timer = window.setInterval(refresh, 4000);
-    return () => { active = false; window.clearInterval(timer); };
+    timer = window.setTimeout(refresh, 4000);
+    return () => {
+      active = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
   const tasksByUser = useMemo(() => {
     const map = new Map<string, AdminTask[]>();
-    for (const task of tasks) {
+    for (const task of searchedTasks) {
       const list = map.get(task.assigneeId) ?? [];
       list.push(task);
       map.set(task.assigneeId, list);
     }
     return map;
-  }, [tasks]);
+  }, [searchedTasks]);
 
   const stats = useMemo(
     () => ({
-      users: users.length,
-      total: tasks.length,
-      scheduled: tasks.filter((t) => t.status === "pending" || t.status === "scheduled").length,
-      inProgress: tasks.filter((t) => t.status === "in-progress").length,
-      review: tasks.filter((t) => t.status === "review").length,
-      completed: tasks.filter((t) => t.status === "completed").length,
+      users: visibleUsers.length,
+      total: searchedTasks.length,
+      scheduled: searchedTasks.filter((t) => t.status === "pending" || t.status === "scheduled").length,
+      inProgress: searchedTasks.filter((t) => t.status === "in-progress").length,
+      review: searchedTasks.filter((t) => t.status === "review").length,
+      completed: searchedTasks.filter((t) => t.status === "completed").length,
       completedUsers: new Set(
-        tasks
+        searchedTasks
           .filter((task) => task.status === "completed")
           .map((task) => task.assigneeId),
       ).size,
-      highPriority: tasks.filter((t) => t.priority === "high").length,
+      highPriority: searchedTasks.filter((t) => t.priority === "high").length,
     }),
-    [users.length, tasks],
+    [visibleUsers.length, searchedTasks],
   );
 
   const taskCharts = useMemo(() => {
     const status = [
       {
         label: "Pending",
-        value: tasks.filter((task) => task.status === "pending" || task.status === "scheduled").length,
+        value: searchedTasks.filter((task) => task.status === "pending" || task.status === "scheduled").length,
         color: "#f3aa43",
       },
       {
         label: "In Progress",
-        value: tasks.filter((task) => task.status === "in-progress" || task.status === "review").length,
+        value: searchedTasks.filter((task) => task.status === "in-progress" || task.status === "review").length,
         color: "#35a8db",
       },
       {
         label: "Completed",
-        value: tasks.filter((task) => task.status === "completed").length,
+        value: searchedTasks.filter((task) => task.status === "completed").length,
         color: "#22bba8",
       },
     ];
     const priority = [
-      { label: "High", value: tasks.filter((task) => task.priority === "high").length, color: "#ed5c83" },
-      { label: "Medium", value: tasks.filter((task) => task.priority === "medium").length, color: "#f3aa43" },
-      { label: "Low", value: tasks.filter((task) => task.priority === "low").length, color: "#2bbdb1" },
+      { label: "High", value: searchedTasks.filter((task) => task.priority === "high").length, color: "#ed5c83" },
+      { label: "Medium", value: searchedTasks.filter((task) => task.priority === "medium").length, color: "#f3aa43" },
+      { label: "Low", value: searchedTasks.filter((task) => task.priority === "low").length, color: "#2bbdb1" },
     ];
-    const usersByTasks = users
+    const usersByTasks = visibleUsers
       .map((user) => {
         const assigned = tasksByUser.get(user.id) ?? [];
         return {
@@ -178,7 +237,7 @@ export default function AdminPanel({
       .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
     return { status, priority, usersByTasks };
-  }, [tasks, tasksByUser, users]);
+  }, [searchedTasks, tasksByUser, visibleUsers]);
 
   function applyOptimistic(taskId: string, next: Partial<AdminTask>) {
     setTasks((current) =>
@@ -259,7 +318,7 @@ export default function AdminPanel({
     }
   }
 
-  const visibleTasks = tasks.filter((task) =>
+  const visibleTasks = searchedTasks.filter((task) =>
     (userFilter === "all" || task.assigneeId === userFilter) &&
     (statusFilter === "all" || task.status === statusFilter) &&
     (priorityFilter === "all" || task.priority === priorityFilter)
@@ -290,64 +349,64 @@ export default function AdminPanel({
 
   function renderTaskRow(task: AdminTask) {
     return (
-      <tr key={task.id} className="border-b border-[#f7f8fb] last:border-0 hover:bg-[#fafbfd]">
+      <tr key={task.id} className="border-b border-[var(--border-divider)] last:border-0 hover:bg-[var(--bg-subtle)]">
         <td className="px-3 py-3">
           <button
-            className="text-left font-semibold text-[#4e86e8]"
+            className="text-left font-semibold text-[var(--accent)] hover:underline"
             onClick={() => setSelectedUser(users.find((u) => u.id === task.assigneeId) ?? null)}
           >
             {task.assigneeName || task.assigneeUsername}
-            <span className="block text-[9px] font-normal text-[#8e949e]">
+            <span className="block text-[9px] font-normal text-[var(--text-muted)]">
               {task.assigneeEmail || task.assigneeUsername}
             </span>
           </button>
         </td>
         <td className="px-3 py-3">
           <button
-            className="text-left font-semibold text-[#252a32] hover:text-[#4e86e8]"
+            className="text-left font-semibold text-[var(--text-heading)] hover:text-[var(--accent)]"
             onClick={() => void openTask(task)}
           >
             {task.title}
           </button>
           {task.projectName && (
-            <span className="mt-1 block text-[9px] text-[#8e949e]">
+            <span className="mt-1 block text-[9px] text-[var(--text-muted)]">
               Project: {task.projectName}
             </span>
           )}
         </td>
-        <td className="max-w-[220px] truncate px-3 py-3 text-[#777d88]" title={task.description}>
+        <td className="max-w-[220px] truncate px-3 py-3 text-[var(--text-body)]" title={task.description}>
           {task.description || "—"}
         </td>
-        <td className="px-3 py-3">{formatDateDMY((task.assignedAt ?? "").slice(0, 10)) || "—"}</td>
-        <td className="px-3 py-3">{formatDateDMY(task.dueDate) || "—"}</td>
+        <td className="px-3 py-3 text-[var(--text-secondary)]">{formatDateDMY((task.assignedAt ?? "").slice(0, 10)) || "—"}</td>
+        <td className="px-3 py-3 text-[var(--text-secondary)]">{formatDateDMY(task.dueDate) || "—"}</td>
         <td className="px-3 py-3">
           <span className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${priorityBadgeStyles[task.priority]}`}>
             {task.priority}
           </span>
         </td>
-        <td className="px-3 py-3">{statusLabels[task.status]}</td>
+        <td className="px-3 py-3 text-[var(--text-secondary)]">{statusLabels[task.status]}</td>
         <td className="px-3 py-3">
-          <div className="flex items-center gap-2">
-            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#edf0f4]">
-              <div className="h-full rounded-full bg-[#4e86e8]" style={{ width: `${task.progress}%` }} />
+          <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[var(--bg-track)]">
+              <div className="theme-gradient-fill h-full rounded-full bg-[var(--accent-solid)]" style={{ width: `${task.progress}%` }} />
             </div>
             <span>{task.progress}%</span>
           </div>
         </td>
-        <td className="px-3 py-3" title={task.latestComment}>
+        <td className="px-3 py-3 text-[var(--text-secondary)]" title={task.latestComment}>
           {formatDateDMY((task.lastUpdated ?? "").slice(0, 10)) || "—"}
           {task.latestComment && (
-            <p className="max-w-[150px] truncate text-[9px] text-[#8e949e]">
+            <p className="max-w-[150px] truncate text-[9px] text-[var(--text-muted)]">
               {task.latestComment}
             </p>
           )}
         </td>
         <td className="px-3 py-3">
           <div className="flex items-center gap-3">
-            <button type="button" onClick={() => startEditing(task)} className="font-semibold text-[#4e86e8] hover:underline">
+            <button type="button" onClick={() => startEditing(task)} className="font-semibold text-[var(--accent)] hover:underline">
               Edit
             </button>
-            <button type="button" onClick={() => void deleteTask(task)} className="font-semibold text-[#d6426d] hover:underline">
+            <button type="button" onClick={() => void deleteTask(task)} className="font-semibold text-[var(--badge-danger-text)] hover:underline">
               Delete
             </button>
           </div>
@@ -359,11 +418,11 @@ export default function AdminPanel({
   const taskRows =
     taskView === "assigned"
       ? assignedTaskGroups.flatMap((group) => [
-          <tr key={`user-${group.id}`} className="bg-[#f8faff]">
-            <th colSpan={10} scope="rowgroup" className="px-3 py-2 text-left text-[10px] font-bold text-[#3e76ce]">
+          <tr key={`user-${group.id}`} className="bg-[var(--bg-subtle)]">
+            <th colSpan={10} scope="rowgroup" className="px-3 py-2 text-left text-[10px] font-bold text-[var(--accent-strong)]">
               {group.label}
               {group.username ? ` (@${group.username})` : ""}
-              <span className="ml-2 font-normal text-[#8e949e]">
+              <span className="ml-2 font-normal text-[var(--text-muted)]">
                 {group.tasks.length} task{group.tasks.length === 1 ? "" : "s"}
               </span>
             </th>
@@ -373,11 +432,11 @@ export default function AdminPanel({
       : displayedTasks.map(renderTaskRow);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-7">
+    <div className="dashboard-content p-4 sm:p-6 lg:p-7">
       {databaseError && (
         <p
           role="alert"
-          className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="mb-5 rounded-xl border border-[var(--notice-warn-border)] bg-[var(--notice-warn-bg)] px-4 py-3 text-sm text-[var(--notice-warn-title)]"
         >
           {databaseError}
         </p>
@@ -386,16 +445,16 @@ export default function AdminPanel({
         <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#4e86e8]">Workspace control</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-[-.04em] text-[#202b3d]">Team overview</h2>
-          <p className="mt-1 text-sm text-[#76849a]">Manage assignments and follow progress across your team.</p>
+          <p className="text-[var(--accent-strong)] text-[10px] font-bold uppercase tracking-[.16em]">Workspace control</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-[-.04em] text-[var(--text-heading)]">Team overview</h2>
+          <p className="mt-1 text-sm text-[var(--text-body)]">Manage assignments and follow progress across your team.</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#dce8fa] bg-white px-3 py-2 text-xs font-medium text-[#61728d] shadow-sm">
-          <span className="size-2 rounded-full bg-[#36b89b] shadow-[0_0_0_3px_#e6f7f3]" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] shadow-sm">
+          <span className="size-2 rounded-full bg-[#36b89b] shadow-[0_0_0_3px_rgba(54,184,155,0.25)]" />
           Live workspace
         </span>
       </div>
-      <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <section className="dashboard-panel mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {[
           { label: "Total Tasks", value: stats.total },
           { label: "Total Users", value: stats.users },
@@ -406,16 +465,16 @@ export default function AdminPanel({
         ].map(({ label, value }) => (
           <div
             key={label}
-            className="rounded-2xl border border-[#e8edf4] bg-white p-4 shadow-[0_4px_18px_rgba(27,43,67,.035)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(27,43,67,.07)]"
+            className="dashboard-card dashboard-stat-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-[0_4px_18px_rgba(27,43,67,.035)] transition hover:-translate-y-0.5 hover:border-[var(--accent-border)]"
           >
-            <p className="text-[11px] font-medium text-[#8491a5]">{label}</p>
-            <p className="mt-2 text-[28px] font-semibold leading-none tracking-[-.04em] text-[#202b3d]">{value}</p>
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">{label}</p>
+            <p className="mt-2 text-[28px] font-semibold leading-none tracking-[-.04em] text-[var(--text-heading)]">{value}</p>
           </div>
         ))}
       </section>
 
-      <section className="mb-6">
-        <h2 className="mb-3 text-sm font-bold text-[#202b3d]">Admin Modules</h2>
+      <section className="dashboard-panel mb-6">
+        <h2 className="mb-3 text-sm font-bold text-[var(--text-heading)]">Admin Modules</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { label: "Dashboard", detail: "Return to the Admin overview", href: "/admin", icon: "dashboard" as const },
@@ -429,26 +488,34 @@ export default function AdminPanel({
             <Link
               key={label}
               href={href}
-              className="group rounded-xl border border-[#e8edf4] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d8e4fa] hover:shadow-sm"
+              className="dashboard-card group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-sm"
             >
-              <span className="mb-3 grid size-9 place-items-center rounded-lg bg-[#edf3ff] text-[#4e86e8] transition group-hover:bg-[#e1ebff]">
+              <span className="mb-3 grid size-9 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)] transition group-hover:bg-[var(--accent-soft-hover)]">
                 <ModuleIcon module={icon} className="size-4" />
               </span>
-              <span className="text-xs font-semibold text-[#252a32] group-hover:text-[#4e86e8]">{label}</span>
-              <span className="mt-1 block text-[10px] text-[#8e949e]">{detail}</span>
+              <span className="text-xs font-semibold text-[var(--text-heading)] group-hover:text-[var(--accent)]">{label}</span>
+              <span className="mt-1 block text-[10px] text-[var(--text-muted)]">{detail}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section aria-label="Task charts" className="mb-6 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-2xl border border-[#e8edf4] bg-white p-5 shadow-[0_4px_18px_rgba(27,43,67,.035)]">
+      <section aria-label="Task charts" className="dashboard-panel mb-6 grid gap-4 lg:grid-cols-2">
+        <article className="dashboard-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[0_4px_18px_rgba(27,43,67,.035)]">
           <div className="mb-4">
-            <h2 className="text-sm font-bold text-[#202b3d]">Task Status</h2>
-            <p className="mt-1 text-[10px] text-[#8e949e]">Live status mix across tasks assigned to all users.</p>
+            <h2 className="text-sm font-bold text-[var(--text-heading)]">Task Status</h2>
+            <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+              {normalizedSearch
+                ? "Status mix for matching tasks."
+                : "Live status mix across tasks assigned to all users."}
+            </p>
           </div>
           {stats.total === 0 ? (
-            <p className="grid min-h-40 place-items-center text-xs text-[#8e949e]">No task data to chart yet.</p>
+            <p className="grid min-h-40 place-items-center text-xs text-[var(--text-muted)]">
+              {normalizedSearch
+                ? "No matching tasks to chart."
+                : "No task data to chart yet."}
+            </p>
           ) : (
             <div className="flex flex-wrap items-center justify-center gap-6 sm:justify-start">
               <svg
@@ -457,7 +524,7 @@ export default function AdminPanel({
                 aria-label={`Task status: ${taskCharts.status.map((item) => `${item.label} ${item.value}`).join(", ")}`}
                 className="size-36 shrink-0"
               >
-                <circle cx="60" cy="60" r="45" fill="none" stroke="#edf0f4" strokeWidth="18" />
+                <circle cx="60" cy="60" r="45" fill="none" stroke="var(--bg-track)" strokeWidth="18" />
                 {(() => {
                   const circumference = 2 * Math.PI * 45;
                   let offset = 0;
@@ -482,23 +549,23 @@ export default function AdminPanel({
                     return circle;
                   });
                 })()}
-                <text x="60" y="57" textAnchor="middle" className="fill-[#202b3d] text-[19px] font-bold">
+                <text x="60" y="57" textAnchor="middle" className="fill-[var(--text-heading)] text-[19px] font-bold">
                   {stats.total}
                 </text>
-                <text x="60" y="73" textAnchor="middle" className="fill-[#8e949e] text-[8px]">
+                <text x="60" y="73" textAnchor="middle" className="fill-[var(--text-muted)] text-[8px]">
                   tasks
                 </text>
               </svg>
               <ul className="min-w-40 flex-1 space-y-3">
                 {taskCharts.status.map((item) => (
                   <li key={item.label} className="flex items-center justify-between gap-4 text-xs">
-                    <span className="flex items-center gap-2 text-[#616773]">
+                    <span className="flex items-center gap-2 text-[var(--text-secondary)]">
                       <i className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
                       {item.label}
                     </span>
-                    <span className="font-semibold text-[#252a32]">
+                    <span className="font-semibold text-[var(--text-heading)]">
                       {item.value}
-                      <span className="ml-1 text-[10px] font-normal text-[#8e949e]">
+                      <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">
                         ({Math.round((item.value / stats.total) * 100)}%)
                       </span>
                     </span>
@@ -509,10 +576,14 @@ export default function AdminPanel({
           )}
         </article>
 
-        <article className="rounded-2xl border border-[#e8edf4] bg-white p-5 shadow-[0_4px_18px_rgba(27,43,67,.035)]">
+        <article className="dashboard-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[0_4px_18px_rgba(27,43,67,.035)]">
           <div className="mb-5">
-            <h2 className="text-sm font-bold text-[#202b3d]">Tasks by Priority</h2>
-            <p className="mt-1 text-[10px] text-[#8e949e]">Priority distribution for all Admin assignments.</p>
+            <h2 className="text-sm font-bold text-[var(--text-heading)]">Tasks by Priority</h2>
+            <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+              {normalizedSearch
+                ? "Priority distribution for matching assignments."
+                : "Priority distribution for all Admin assignments."}
+            </p>
           </div>
           <div className="space-y-5">
             {taskCharts.priority.map((item) => {
@@ -520,11 +591,11 @@ export default function AdminPanel({
               return (
                 <div key={item.label}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#616773]">{item.label}</span>
-                    <span className="font-semibold text-[#252a32]">{item.value}</span>
+                    <span className="font-medium text-[var(--text-secondary)]">{item.label}</span>
+                    <span className="font-semibold text-[var(--text-heading)]">{item.value}</span>
                   </div>
                   <div
-                    className="h-2.5 overflow-hidden rounded-full bg-[#f0f2f6]"
+                    className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-track)]"
                     role="img"
                     aria-label={`${item.value} ${item.label.toLowerCase()} priority tasks`}
                   >
@@ -540,19 +611,27 @@ export default function AdminPanel({
         </article>
       </section>
 
-      <section aria-label="Tasks by user" className="mb-6 rounded-2xl border border-[#e8edf4] bg-white p-5 shadow-[0_4px_18px_rgba(27,43,67,.035)] sm:p-6">
+      <section aria-label="Tasks by user" className="dashboard-card mb-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-[0_4px_18px_rgba(27,43,67,.035)] sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-[#202b3d]">Assigned Tasks by User</h2>
-            <p className="mt-1 text-[10px] text-[#8e949e]">Counts include seeded and newly assigned tasks from the database.</p>
+            <h2 className="text-sm font-bold text-[var(--text-heading)]">Assigned Tasks by User</h2>
+            <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+              {normalizedSearch
+                ? "Assignments for users matching your search."
+                : "Counts include seeded and newly assigned tasks from the database."}
+            </p>
           </div>
-          <div className="flex items-center gap-3 text-[10px] text-[#777d88]">
-            <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[#4e86e8]" />Completed</span>
-            <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[#dce7fa]" />Remaining</span>
+          <div className="flex items-center gap-3 text-[10px] text-[var(--text-body)]">
+            <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[var(--accent-solid)]" />Completed</span>
+            <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[var(--bg-track)]" />Remaining</span>
           </div>
         </div>
         {taskCharts.usersByTasks.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[#e5e9f0] p-6 text-center text-xs text-[#8e949e]">No registered users found.</p>
+          <p className="rounded-lg border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">
+            {normalizedSearch
+              ? "No users match your search."
+              : "No registered users found."}
+          </p>
         ) : (
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {(() => {
@@ -560,15 +639,15 @@ export default function AdminPanel({
               return taskCharts.usersByTasks.map((entry) => (
                 <div key={entry.id} className="min-w-0">
                   <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px]">
-                    <span className="truncate font-medium text-[#4b525e]">
-                      {entry.name} <span className="text-[#9da2aa]">@{entry.username}</span>
+                    <span className="truncate font-medium text-[var(--text-secondary)]">
+                      {entry.name} <span className="text-[var(--text-faint)]">@{entry.username}</span>
                     </span>
-                    <span className="shrink-0 font-semibold text-[#252a32]">
+                    <span className="shrink-0 font-semibold text-[var(--text-heading)]">
                       {entry.completed}/{entry.total}
                     </span>
                   </div>
                   <div
-                    className="h-2 overflow-hidden rounded-full bg-[#f0f2f6]"
+                    className="h-2 overflow-hidden rounded-full bg-[var(--bg-track)]"
                     role="img"
                     aria-label={`${entry.name}: ${entry.completed} completed out of ${entry.total} assigned tasks`}
                   >
@@ -578,8 +657,8 @@ export default function AdminPanel({
                     >
                       {entry.total > 0 && (
                         <>
-                          <span className="h-full bg-[#4e86e8]" style={{ width: `${(entry.completed / entry.total) * 100}%` }} />
-                          <span className="h-full bg-[#dce7fa]" style={{ width: `${((entry.total - entry.completed) / entry.total) * 100}%` }} />
+                          <span className="h-full bg-[var(--accent-solid)]" style={{ width: `${(entry.completed / entry.total) * 100}%` }} />
+                          <span className="h-full bg-[var(--bg-track)]" style={{ width: `${((entry.total - entry.completed) / entry.total) * 100}%` }} />
                         </>
                       )}
                     </div>
@@ -596,7 +675,7 @@ export default function AdminPanel({
       <section className="mb-7">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold">
+            <h2 className="text-sm font-bold text-[var(--text-heading)]">
               {taskView === "assigned"
                 ? "Assigned All · grouped by user"
                 : taskView === "completed"
@@ -605,40 +684,42 @@ export default function AdminPanel({
                     ? "In Progress Assignments"
                     : "Active Assignments"}
             </h2>
-            <p className="mt-1 text-[11px] text-[#8e949e]">
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
               {taskView === null
-                ? "Active tasks across users, refreshed every few seconds. Completed assignments are available in Assigned Tasks."
+                ? normalizedSearch
+                  ? "Matching tasks across users, refreshed every few seconds."
+                  : "Active tasks across users, refreshed every few seconds. Completed assignments are available in Assigned Tasks."
                 : "All matching tasks across users, refreshed every few seconds."}
             </p>
             {taskView === null && (
               <Link
                 href="/admin?view=assigned"
-                className="mt-1 inline-block text-[11px] font-semibold text-[#4e86e8] hover:underline"
+                className="mt-1 inline-block text-[11px] font-semibold text-[var(--accent)] hover:underline"
               >
                 View all assigned tasks, including completed
               </Link>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <select aria-label="Filter tasks by user" value={userFilter} onChange={(e)=>setUserFilter(e.target.value)} className="h-9 rounded-lg border border-[#e9ecf1] bg-white px-3 text-xs"><option value="all">All users</option>{users.map((u)=><option key={u.id} value={u.id}>{u.name}</option>)}</select>
+            <select aria-label="Filter tasks by user" value={userFilter} onChange={(e)=>setUserFilter(e.target.value)} className="h-9 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-secondary)]"><option value="all">All users</option>{users.map((u)=><option key={u.id} value={u.id}>{u.name}</option>)}</select>
             {(taskView === null || taskView === "assigned") && (
-              <select aria-label="Filter tasks by status" value={statusFilter} onChange={(e)=>setStatusFilter(e.target.value)} className="h-9 rounded-lg border border-[#e9ecf1] bg-white px-3 text-xs"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select>
+              <select aria-label="Filter tasks by status" value={statusFilter} onChange={(e)=>setStatusFilter(e.target.value)} className="h-9 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-secondary)]"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select>
             )}
-            <select aria-label="Filter tasks by priority" value={priorityFilter} onChange={(e)=>setPriorityFilter(e.target.value)} className="h-9 rounded-lg border border-[#e9ecf1] bg-white px-3 text-xs"><option value="all">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+            <select aria-label="Filter tasks by priority" value={priorityFilter} onChange={(e)=>setPriorityFilter(e.target.value)} className="h-9 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-secondary)]"><option value="all">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-[#edf0f4] bg-white">
+        <div className="dashboard-card overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
           <table className="w-full min-w-[1200px] text-xs">
-            <thead><tr className="border-b border-[#f0f2f6] text-left text-[10px] font-semibold text-[#8e949e]">{["User Name","Task Title","Description","Assigned Date","Due Date","Priority","Status","Progress","Last Updated","Actions"].map((v)=><th key={v} className="px-3 py-3">{v}</th>)}</tr></thead>
+            <thead><tr className="border-b border-[var(--border-divider)] text-left text-[10px] font-semibold text-[var(--text-muted)]">{["User Name","Task Title","Description","Assigned Date","Due Date","Priority","Status","Progress","Last Updated","Actions"].map((v)=><th key={v} className="px-3 py-3">{v}</th>)}</tr></thead>
             <tbody>
               {taskRows}
               {(taskView === "assigned" ? visibleTasks.length : displayedTasks.length) === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-[#8e949e]">
+                  <td colSpan={10} className="px-4 py-10 text-center text-[var(--text-muted)]">
                     {taskView === null && statusFilter === "completed" ? (
                       <>
                         Completed assignments are shown in{" "}
-                        <Link href="/admin?view=assigned" className="font-semibold text-[#4e86e8] hover:underline">
+                        <Link href="/admin?view=assigned" className="font-semibold text-[var(--accent)] hover:underline">
                           Assigned Tasks
                         </Link>
                         .
@@ -656,14 +737,14 @@ export default function AdminPanel({
 
       {taskView === null && (
         <section>
-        <h2 className="mb-3 text-xs font-bold">Registered users</h2>
-        {users.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#e5e9f0] bg-white px-4 py-8 text-center text-xs text-[#8e949e]">
-            No users found.
+        <h2 className="mb-3 text-xs font-bold text-[var(--text-heading)]">Registered users</h2>
+        {visibleUsers.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-8 text-center text-xs text-[var(--text-muted)]">
+            {normalizedSearch ? "No users match your search." : "No users found."}
           </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {users.map((user) => {
+            {visibleUsers.map((user) => {
               const userTasks = tasksByUser.get(user.id) ?? [];
               const completed = userTasks.filter(
                 (t) => t.status === "completed",
@@ -680,29 +761,29 @@ export default function AdminPanel({
                   type="button"
                   key={user.id}
                   onClick={() => setSelectedUser(user)}
-                  className="rounded-xl border border-[#edf0f4] bg-white p-4 text-left transition hover:border-[#d8e4fa] hover:shadow-sm"
+                  className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-left transition hover:border-[var(--accent-border)] hover:shadow-sm"
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf3ff] text-[10px] font-bold text-[#4e86e8]">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent-strong)]">
                         {user.name.slice(0, 2).toUpperCase()}
                       </span>
-                      <span className="truncate text-xs font-bold text-[#252a32]">
+                      <span className="truncate text-xs font-bold text-[var(--text-heading)]">
                         {user.name}
                       </span>
                     </div>
-                    <span className="rounded-full bg-[#f0f2f6] px-2 py-0.5 text-[9px] font-semibold text-[#616773]">
+                    <span className="rounded-full bg-[var(--badge-neutral-bg)] px-2 py-0.5 text-[9px] font-semibold text-[var(--badge-neutral-text)]">
                       {userTasks.length} task{userTasks.length === 1 ? "" : "s"}
                     </span>
                   </div>
-                  <p className="mb-3 truncate text-[10px] text-[#8e949e]">{user.email || `@${user.username}`}</p>
-                  <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-[#edf0f4]">
-                    <div className="h-full rounded-full bg-[#4e86e8] transition-all" style={{ width: `${avgProgress}%` }} />
+                  <p className="mb-3 truncate text-[10px] text-[var(--text-muted)]">{user.email || `@${user.username}`}</p>
+                  <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]">
+                    <div className="theme-gradient-fill h-full rounded-full bg-[var(--accent-solid)] transition-all" style={{ width: `${avgProgress}%` }} />
                   </div>
-                  <p className="text-[10px] text-[#8e949e]">
+                  <p className="text-[10px] text-[var(--text-muted)]">
                     {completed} completed · {pending} remaining · {avgProgress}% average progress
                   </p>
-                  <span className="mt-3 block text-[10px] font-semibold text-[#4e86e8]">View user details →</span>
+                  <span className="mt-3 block text-[10px] font-semibold text-[var(--accent)]">View user details →</span>
                 </button>
               );
             })}
@@ -711,37 +792,37 @@ export default function AdminPanel({
         </section>
       )}
       {editingTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1d2430]/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit task">
-          <form className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-2xl" onSubmit={async (event) => { event.preventDefault(); await persistTaskUpdate(editingTask.id, { title: editTitle, description: editDescription, projectName: editProjectName, startDate: editStartDate, dueDate: editDueDate, priority: editPriority, assigneeId: editAssigneeId }); setEditingTask(null); }}>
-            <div className="flex items-center justify-between"><h2 className="text-base font-bold">Edit task</h2><button type="button" onClick={() => setEditingTask(null)} className="text-xl text-[#8e949e]">×</button></div>
-            <label className="block text-xs font-semibold">Task title<input required maxLength={200} value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#e7eaf0] px-3 text-sm font-normal" /></label>
-            <label className="block text-xs font-semibold">Description<textarea maxLength={2000} value={editDescription} onChange={(e) => setEditDescription(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-[#e7eaf0] p-3 text-sm font-normal" /></label>
-            <label className="block text-xs font-semibold">Project name<input maxLength={120} value={editProjectName} onChange={(e) => setEditProjectName(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#e7eaf0] px-3 text-sm font-normal" /></label>
+        <div className="dashboard-overlay fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit task">
+          <form className="dashboard-dialog w-full max-w-lg space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] p-6 text-[var(--text-primary)] shadow-2xl" onSubmit={async (event) => { event.preventDefault(); await persistTaskUpdate(editingTask.id, { title: editTitle, description: editDescription, projectName: editProjectName, startDate: editStartDate, dueDate: editDueDate, priority: editPriority, assigneeId: editAssigneeId }); setEditingTask(null); }}>
+            <div className="flex items-center justify-between"><h2 className="text-base font-bold text-[var(--text-heading)]">Edit task</h2><button type="button" onClick={() => setEditingTask(null)} className="rounded-md px-2 text-xl text-[var(--text-muted)] hover:bg-[var(--bg-hover)]">×</button></div>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)]">Task title<input required maxLength={200} value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-sm font-normal text-[var(--text-primary)]" /></label>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)]">Description<textarea maxLength={2000} value={editDescription} onChange={(e) => setEditDescription(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] p-3 text-sm font-normal text-[var(--text-primary)]" /></label>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)]">Project name<input maxLength={120} value={editProjectName} onChange={(e) => setEditProjectName(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-sm font-normal text-[var(--text-primary)]" /></label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs font-semibold">Assign to<select value={editAssigneeId} onChange={(e) => setEditAssigneeId(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#e7eaf0] px-2 text-sm font-normal">{users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.username})</option>)}</select></label>
-              <label className="block text-xs font-semibold">Start date<input required type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#e7eaf0] px-2 text-sm font-normal" /></label>
-              <label className="block text-xs font-semibold">Due date<input required type="date" min={new Date().toISOString().slice(0, 10)} value={editDueDate} onChange={(e) => setEditDueDate(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#e7eaf0] px-2 text-sm font-normal" /></label>
-              <label className="block text-xs font-semibold">Priority<select value={editPriority} onChange={(e) => setEditPriority(e.target.value as AdminTask["priority"])} className="mt-2 h-10 w-full rounded-lg border border-[#e7eaf0] px-2 text-sm font-normal"><option value="low">Low (30 pts)</option><option value="medium">Medium (60 pts)</option><option value="high">High (100 pts)</option></select></label>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)]">Assign to<select value={editAssigneeId} onChange={(e) => setEditAssigneeId(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-2 text-sm font-normal text-[var(--text-primary)]">{users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.username})</option>)}</select></label>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)]">Start date<input required type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-2 text-sm font-normal text-[var(--text-primary)]" /></label>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)]">Due date<input required type="date" min={new Date().toISOString().slice(0, 10)} value={editDueDate} onChange={(e) => setEditDueDate(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-2 text-sm font-normal text-[var(--text-primary)]" /></label>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)]">Priority<select value={editPriority} onChange={(e) => setEditPriority(e.target.value as AdminTask["priority"])} className="mt-2 h-10 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-2 text-sm font-normal text-[var(--text-primary)]"><option value="low">Low (30 pts)</option><option value="medium">Medium (60 pts)</option><option value="high">High (100 pts)</option></select></label>
             </div>
-            {errorMessage && <p role="alert" className="text-xs text-red-700">{errorMessage}</p>}
-            <div className="flex justify-end gap-2"><button type="button" onClick={() => setEditingTask(null)} className="h-9 rounded-lg border border-[#e7eaf0] px-4 text-xs">Cancel</button><button type="submit" className="h-9 rounded-lg bg-[#4e86e8] px-4 text-xs font-semibold text-white">Save changes</button></div>
+            {errorMessage && <p role="alert" className="text-xs text-[var(--badge-danger-text)]">{errorMessage}</p>}
+            <div className="flex justify-end gap-2"><button type="button" onClick={() => setEditingTask(null)} className="h-9 rounded-lg border border-[var(--border-subtle)] px-4 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">Cancel</button><button type="submit" className="theme-gradient-button h-9 rounded-lg px-4 text-xs font-semibold text-white">Save changes</button></div>
           </form>
         </div>
       )}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1d2430]/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="User details">
-          <section className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between"><div><h2 className="text-base font-bold">{selectedUser.name}</h2><p className="mt-1 text-xs text-[#777d88]">{selectedUser.email || "No email on file"} · @{selectedUser.username}</p><p className="mt-1 break-all text-[10px] text-[#9da2aa]">User ID: {selectedUser.id}</p></div><button type="button" onClick={()=>setSelectedUser(null)} className="text-xl text-[#8e949e]" aria-label="Close user details">×</button></div>
-            <h3 className="mb-2 mt-5 text-xs font-bold">Assigned tasks</h3>
-            {(tasksByUser.get(selectedUser.id) ?? []).length===0?<p className="rounded-lg bg-[#f8f9fc] p-4 text-xs text-[#8e949e]">No tasks assigned yet.</p>:<ul className="space-y-2">{(tasksByUser.get(selectedUser.id) ?? []).map((task)=><li key={task.id} className="rounded-lg border border-[#edf0f4] p-3"><div className="flex justify-between gap-3"><button className="text-left text-xs font-semibold text-[#4e86e8]" onClick={()=>{setSelectedUser(null); void openTask(task);}}>{task.title}</button><span className="text-[10px] text-[#777d88]">{task.progress}% · {statusLabels[task.status]}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#edf0f4]"><div className="h-full rounded-full bg-[#4e86e8]" style={{width:`${task.progress}%`}} /></div></li>)}</ul>}
+        <div className="dashboard-overlay fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="User details">
+          <section className="dashboard-dialog max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] p-6 text-[var(--text-primary)] shadow-2xl">
+            <div className="flex items-start justify-between"><div><h2 className="text-base font-bold text-[var(--text-heading)]">{selectedUser.name}</h2><p className="mt-1 text-xs text-[var(--text-body)]">{selectedUser.email || "No email on file"} · @{selectedUser.username}</p><p className="mt-1 break-all text-[10px] text-[var(--text-faint)]">User ID: {selectedUser.id}</p></div><button type="button" onClick={()=>setSelectedUser(null)} className="rounded-md px-2 text-xl text-[var(--text-muted)] hover:bg-[var(--bg-hover)]" aria-label="Close user details">×</button></div>
+            <h3 className="mb-2 mt-5 text-xs font-bold text-[var(--text-heading)]">Assigned tasks</h3>
+            {(tasksByUser.get(selectedUser.id) ?? []).length===0?<p className="rounded-lg bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-muted)]">No tasks assigned yet.</p>:<ul className="space-y-2">{(tasksByUser.get(selectedUser.id) ?? []).map((task)=><li key={task.id} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3"><div className="flex justify-between gap-3"><button className="text-left text-xs font-semibold text-[var(--accent)] hover:underline" onClick={()=>{setSelectedUser(null); void openTask(task);}}>{task.title}</button><span className="text-[10px] text-[var(--text-body)]">{task.progress}% · {statusLabels[task.status]}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]"><div className="h-full rounded-full bg-[var(--accent-solid)]" style={{width:`${task.progress}%`}} /></div></li>)}</ul>}
           </section>
         </div>
       )}
       {selectedTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1d2430]/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Task progress history">
-          <section className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4"><div><h2 className="text-base font-bold">{selectedTask.title}</h2><p className="mt-1 text-xs text-[#777d88]">Assigned to {selectedTask.assigneeUsername} · {selectedTask.progress}% complete</p>{selectedTask.projectName && <p className="mt-2 text-xs font-semibold text-[#4e86e8]">Project: {selectedTask.projectName}</p>}<p className="mt-2 text-xs text-[#777d88]">{selectedTask.description || "No description"}</p></div><button type="button" onClick={()=>setSelectedTask(null)} className="text-xl text-[#8e949e]" aria-label="Close task details">×</button></div>
-            <div className="mt-5"><h3 className="mb-3 text-xs font-bold">Progress history</h3>{history.length===0?<p className="rounded-lg bg-[#f8f9fc] p-4 text-xs text-[#8e949e]">No progress updates yet.</p>:<ol className="space-y-3">{history.map((entry)=><li key={entry.id} className="border-l-2 border-[#dbe6fa] pl-3"><div className="flex items-center justify-between gap-3 text-[10px] text-[#8e949e]"><span className="font-semibold text-[#4e86e8]">{entry.username || selectedTask.assigneeUsername}</span><span>{new Date(entry.updatedAt).toLocaleString()}</span></div><p className="mt-1 text-xs font-semibold text-[#252a32]">{entry.progress}% · {entry.status}</p>{entry.comment&&<p className="mt-1 text-xs text-[#777d88]">{entry.comment}</p>}</li>)}</ol>}</div>
+        <div className="dashboard-overlay fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Task progress history">
+          <section className="dashboard-dialog max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] p-6 text-[var(--text-primary)] shadow-2xl">
+            <div className="flex items-start justify-between gap-4"><div><h2 className="text-base font-bold text-[var(--text-heading)]">{selectedTask.title}</h2><p className="mt-1 text-xs text-[var(--text-body)]">Assigned to {selectedTask.assigneeUsername} · {selectedTask.progress}% complete</p>{selectedTask.projectName && <p className="mt-2 text-xs font-semibold text-[var(--accent)]">Project: {selectedTask.projectName}</p>}<p className="mt-2 text-xs text-[var(--text-body)]">{selectedTask.description || "No description"}</p></div><button type="button" onClick={()=>setSelectedTask(null)} className="rounded-md px-2 text-xl text-[var(--text-muted)] hover:bg-[var(--bg-hover)]" aria-label="Close task details">×</button></div>
+            <div className="mt-5"><h3 className="mb-3 text-xs font-bold text-[var(--text-heading)]">Progress history</h3>{history.length===0?<p className="rounded-lg bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-muted)]">No progress updates yet.</p>:<ol className="space-y-3">{history.map((entry)=><li key={entry.id} className="border-l-2 border-[var(--accent-border)] pl-3"><div className="flex items-center justify-between gap-3 text-[10px] text-[var(--text-muted)]"><span className="font-semibold text-[var(--accent)]">{entry.username || selectedTask.assigneeUsername}</span><span>{new Date(entry.updatedAt).toLocaleString()}</span></div><p className="mt-1 text-xs font-semibold text-[var(--text-heading)]">{entry.progress}% · {entry.status}</p>{entry.comment&&<p className="mt-1 text-xs text-[var(--text-body)]">{entry.comment}</p>}</li>)}</ol>}</div>
           </section>
         </div>
       )}

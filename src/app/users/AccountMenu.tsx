@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import AppearanceControls from "./AppearanceControls";
 
 type AccountMenuProps = {
   username?: string | null;
@@ -84,7 +90,25 @@ export default function AccountMenu({
   const initials = username ? username.slice(0, 2).toUpperCase() : "AC";
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative flex items-center gap-2">
+      <AppearanceControls />
+      {username ? (
+        <form action={logoutAction} method="post">
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-3 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            Sign out
+          </button>
+        </form>
+      ) : (
+        <Link
+          href={signInHref}
+          className="inline-flex h-9 items-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-3 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          Sign in
+        </Link>
+      )}
       <button
         ref={buttonRef}
         type="button"
@@ -93,7 +117,7 @@ export default function AccountMenu({
         aria-controls={menuId}
         aria-label={username ? `Account menu for ${username}` : "Account menu"}
         onClick={() => setOpen((current) => !current)}
-        className="grid size-9 place-items-center rounded-full bg-[#edf3ff] text-xs font-bold text-[#4e86e8] transition hover:bg-[#dfeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4e86e8]"
+        className="grid size-9 place-items-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)] transition hover:bg-[var(--accent-soft-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         {initials}
       </button>
@@ -104,12 +128,12 @@ export default function AccountMenu({
           id={menuId}
           role="menu"
           aria-label="Account options"
-          className="absolute right-0 top-11 z-40 w-48 rounded-xl border border-[#edf0f4] bg-white p-1.5 shadow-xl"
+          className="absolute right-0 top-11 z-40 w-48 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] p-1.5 text-[var(--text-primary)] shadow-xl"
         >
           {username && (
-            <div className="mb-1 border-b border-[#f0f2f6] px-3 py-2">
-              <p className="text-[10px] text-[#8e949e]">Signed in as</p>
-              <p className="truncate text-xs font-semibold text-[#252a32]">
+            <div className="mb-1 border-b border-[var(--border-divider)] px-3 py-2">
+              <p className="text-[10px] text-[var(--text-muted)]">Signed in as</p>
+              <p className="truncate text-xs font-semibold text-[var(--text-heading)]">
                 {username}
               </p>
             </div>
@@ -121,7 +145,7 @@ export default function AccountMenu({
                 href="/signup"
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#4b525e] hover:bg-[#f6f7fb] focus-visible:bg-[#edf3ff] focus-visible:text-[#3e76ce] focus-visible:outline-none"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent-strong)] focus-visible:outline-none"
               >
                 <span className="w-4 text-center" aria-hidden="true">
                   ＋
@@ -133,7 +157,7 @@ export default function AccountMenu({
                 href={signInHref}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#4b525e] hover:bg-[#f6f7fb] focus-visible:bg-[#edf3ff] focus-visible:text-[#3e76ce] focus-visible:outline-none"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent-strong)] focus-visible:outline-none"
               >
                 <span className="w-4 text-center" aria-hidden="true">
                   ↪
@@ -147,12 +171,12 @@ export default function AccountMenu({
             <form
               action={logoutAction}
               method="post"
-              className="mt-1 border-t border-[#f0f2f6] pt-1"
+              className="mt-1 border-t border-[var(--border-divider)] pt-1"
             >
               <button
                 type="submit"
                 role="menuitem"
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#d6426d] hover:bg-[#fdf1f5] focus-visible:bg-[#fdf1f5] focus-visible:outline-none"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--badge-danger-text)] hover:bg-[var(--badge-danger-bg)] focus-visible:bg-[var(--badge-danger-bg)] focus-visible:outline-none"
               >
                 <span className="w-4 text-center" aria-hidden="true">
                   ⎋

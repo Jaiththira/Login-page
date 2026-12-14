@@ -24,6 +24,7 @@ function createClientPromise(): Promise<MongoClient> {
   const client = new MongoClient(uri, {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000,
+    socketTimeoutMS: 15_000,
   });
   return client.connect();
 }

@@ -12,7 +12,7 @@ export async function GET() {
   const db = (await clientPromise).db();
   const isAdmin = isAdminUser(user);
   const query = isAdmin ? {} : { assigneeId: user.id };
-  const records = await db.collection("tasks").find(query).sort({ updatedAt: -1, createdAt: -1 }).toArray();
+  const records = await db.collection("tasks").find(query).sort({ updatedAt: -1, createdAt: -1 }).maxTimeMS(10_000).toArray();
   const assigneeIds = [...new Set(
     records
       .map((task) => typeof task.assigneeId === "string" ? task.assigneeId : "")
@@ -22,7 +22,7 @@ export async function GET() {
     ? await db.collection("users").find(
         { _id: { $in: assigneeIds } },
         { projection: { _id: 1, username: 1, name: 1 } },
-      ).toArray()
+    ).maxTimeMS(10_000).toArray()
     : [];
   const nameById = new Map(assignees.map((account) => [
     account._id.toString(),
@@ -30,7 +30,7 @@ export async function GET() {
   ]));
   const ids = records.map((task) => task._id);
   const updates = ids.length
-    ? await db.collection("taskProgressHistory").find({ taskId: { $in: ids } }).sort({ updatedAt: -1 }).toArray()
+    ? await db.collection("taskProgressHistory").find({ taskId: { $in: ids } }).sort({ updatedAt: -1 }).maxTimeMS(10_000).toArray()
     : [];
   const latest = new Map<string, (typeof updates)[number]>();
   for (const update of updates) if (!latest.has(String(update.taskId))) latest.set(String(update.taskId), update);

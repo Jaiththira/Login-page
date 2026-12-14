@@ -50,45 +50,45 @@ function getDateState(task: CalendarTask): DateState {
 const dateStateConfig: Record<DateState, { label: string; bg: string; text: string; border: string; dot: string }> = {
   "submitted-before": {
     label: "✓ Submitted Before Due Date",
-    bg: "bg-[#e7f8f6]",
-    text: "text-[#1a9f94]",
-    border: "border-[#b2eae5]",
+    bg: "bg-[var(--badge-success-bg)]",
+    text: "text-[var(--badge-success-text)]",
+    border: "border-[var(--border-subtle)]",
     dot: "bg-[#22bba8]",
   },
   "submitted-after": {
     label: "✓ Submitted After Due Date",
-    bg: "bg-[#fef5e6]",
-    text: "text-[#c07a10]",
-    border: "border-[#fddba0]",
+    bg: "bg-[var(--badge-warn-bg)]",
+    text: "text-[var(--badge-warn-text)]",
+    border: "border-[var(--border-subtle)]",
     dot: "bg-[#f3aa43]",
   },
   overdue: {
     label: "⚠ Overdue",
-    bg: "bg-[#fdeaf0]",
-    text: "text-[#c63461]",
-    border: "border-[#f7bbd0]",
+    bg: "bg-[var(--badge-danger-bg)]",
+    text: "text-[var(--badge-danger-text)]",
+    border: "border-[var(--border-subtle)]",
     dot: "bg-[#e1556c]",
   },
   today: {
     label: "📌 Due Today",
-    bg: "bg-[#edf3ff]",
-    text: "text-[#3e76ce]",
-    border: "border-[#c5d8f8]",
-    dot: "bg-[#4e86e8]",
+    bg: "bg-[var(--accent-soft)]",
+    text: "text-[var(--accent-strong)]",
+    border: "border-[var(--accent-border)]",
+    dot: "bg-[var(--accent-solid)]",
   },
   upcoming: {
     label: "🗓 Upcoming",
-    bg: "bg-[#f7f8fb]",
-    text: "text-[#555c6a]",
-    border: "border-[#e7eaf0]",
-    dot: "bg-[#c5c9d3]",
+    bg: "bg-[var(--bg-subtle)]",
+    text: "text-[var(--text-secondary)]",
+    border: "border-[var(--border-subtle)]",
+    dot: "bg-[#9ca3af]",
   },
 };
 
 const priorityColors: Record<string, string> = {
-  high: "bg-[#fdeaf0] text-[#d6426d]",
-  medium: "bg-[#fef5e6] text-[#d6881f]",
-  low: "bg-[#e7f8f6] text-[#1d9f94]",
+  high: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  medium: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  low: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 const statusLabels: Record<CalendarTask["status"], string> = {
@@ -204,17 +204,17 @@ export default function CalendarView({
   }, [calendarTasks]);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-7">
+    <div className="dashboard-content p-4 sm:p-6 lg:p-7">
       {/* Controls & Date Mode */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-lg border border-[#e7eaf0] bg-white p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1">
           <button
             type="button"
             onClick={() => setDateMode("due")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               dateMode === "due"
-                ? "bg-[#4e86e8] text-white"
-                : "text-[#616773] hover:bg-[#f4f6fa]"
+                ? "bg-[var(--accent-solid)] text-white"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             }`}
           >
             By Due Date
@@ -224,8 +224,8 @@ export default function CalendarView({
             onClick={() => setDateMode("assigned")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               dateMode === "assigned"
-                ? "bg-[#4e86e8] text-white"
-                : "text-[#616773] hover:bg-[#f4f6fa]"
+                ? "bg-[var(--accent-solid)] text-white"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             }`}
           >
             By Assigned Date
@@ -235,8 +235,8 @@ export default function CalendarView({
             onClick={() => setDateMode("completed")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               dateMode === "completed"
-                ? "bg-[#4e86e8] text-white"
-                : "text-[#616773] hover:bg-[#f4f6fa]"
+                ? "bg-[var(--accent-solid)] text-white"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             }`}
           >
             By Completed Date
@@ -248,7 +248,7 @@ export default function CalendarView({
             aria-label="Filter calendar by user"
             value={assigneeFilter}
             onChange={(e) => setAssigneeFilter(e.target.value)}
-            className="h-9 rounded-lg border border-[#e7eaf0] bg-white px-3 text-xs text-[#4b525e]"
+            className="h-9 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-secondary)]"
           >
             <option value="all">All Assigned Users</option>
             {accounts.map((acc) => (
@@ -261,18 +261,18 @@ export default function CalendarView({
       </div>
 
       {!isAdmin && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#edf0f4] bg-white p-3">
-          <label className="flex items-center gap-2 text-[10px] font-semibold text-[#777d88]">
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
+          <label className="flex items-center gap-2 text-[10px] font-semibold text-[var(--text-body)]">
             Project
-            <select value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)} className="h-8 rounded-lg border border-[#e7eaf0] bg-white px-2 text-[11px] font-normal text-[#4b525e]">
+            <select value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)} className="h-8 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-2 text-[11px] font-normal text-[var(--text-secondary)]">
               <option value="all">All projects</option>
               <option value="">No project</option>
               {projectOptions.map((project) => <option key={project} value={project}>{project}</option>)}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-[10px] font-semibold text-[#777d88]">
+          <label className="flex items-center gap-2 text-[10px] font-semibold text-[var(--text-body)]">
             Status
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-8 rounded-lg border border-[#e7eaf0] bg-white px-2 text-[11px] font-normal text-[#4b525e]">
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-8 rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-2 text-[11px] font-normal text-[var(--text-secondary)]">
               <option value="all">All statuses</option>
               <option value="pending">Pending</option>
               <option value="scheduled">Scheduled</option>
@@ -281,28 +281,28 @@ export default function CalendarView({
               <option value="completed">Completed</option>
             </select>
           </label>
-          <span className="ml-auto text-[10px] text-[#8e949e]">Task counts on calendar days show your daily workload.</span>
+          <span className="ml-auto text-[10px] text-[var(--text-muted)]">Task counts on calendar days show your daily workload.</span>
         </div>
       )}
 
       {/* Legend / Filter Bar */}
       <div className="mb-5 flex flex-wrap gap-2">
         {([
-          ["all", "All", "bg-[#f0f2f6]", "text-[#4b525e]"],
-          ["submitted-before", "Submitted Before Due", "bg-[#e7f8f6]", "text-[#1a9f94]"],
-          ["submitted-after", "Submitted After Due", "bg-[#fef5e6]", "text-[#c07a10]"],
-          ["overdue", "Overdue", "bg-[#fdeaf0]", "text-[#c63461]"],
-          ["today", "Due Today", "bg-[#edf3ff]", "text-[#3e76ce]"],
-          ["upcoming", "Upcoming", "bg-[#f7f8fb]", "text-[#555c6a]"],
+          ["all", "All", "bg-[var(--badge-neutral-bg)]", "text-[var(--badge-neutral-text)]"],
+          ["submitted-before", "Submitted Before Due", "bg-[var(--badge-success-bg)]", "text-[var(--badge-success-text)]"],
+          ["submitted-after", "Submitted After Due", "bg-[var(--badge-warn-bg)]", "text-[var(--badge-warn-text)]"],
+          ["overdue", "Overdue", "bg-[var(--badge-danger-bg)]", "text-[var(--badge-danger-text)]"],
+          ["today", "Due Today", "bg-[var(--accent-soft)]", "text-[var(--accent-strong)]"],
+          ["upcoming", "Upcoming", "bg-[var(--bg-subtle)]", "text-[var(--text-secondary)]"],
         ] as [DateState | "all", string, string, string][]).map(([state, label, bg, text]) => (
           <button
             key={state}
             type="button"
             onClick={() => setFilterState(state)}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${bg} ${text} ${filterState === state ? "ring-2 ring-offset-1 ring-current" : "opacity-80 hover:opacity-100"}`}
+            className={`flex items-center gap-1.5 rounded-full border border-[var(--border-divider)] px-3 py-1.5 text-xs font-semibold transition ${bg} ${text} ${filterState === state ? "ring-2 ring-offset-1 ring-current" : "opacity-85 hover:opacity-100"}`}
           >
             {label}
-            <span className="rounded-full bg-white/60 px-1.5 py-0.5 text-[10px]">
+            <span className="rounded-full bg-[var(--bg-card-solid)]/60 px-1.5 py-0.5 text-[10px]">
               {stateCounts[state]}
             </span>
           </button>
@@ -311,28 +311,28 @@ export default function CalendarView({
 
       <div className="grid gap-5 xl:grid-cols-[380px_1fr]">
         {/* Calendar Grid */}
-        <div className="rounded-xl border border-[#edf0f4] bg-white p-5">
+        <div className="dashboard-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="mb-4 flex items-center justify-between">
             <button
               type="button"
               onClick={prevMonth}
-              className="grid size-8 place-items-center rounded-lg border border-[#edf0f4] text-[#8e949e] hover:bg-[#f6f7fb]"
+              className="grid size-8 place-items-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             >
               ‹
             </button>
-            <h2 className="text-sm font-bold">
+            <h2 className="text-sm font-bold text-[var(--text-heading)]">
               {MONTHS[viewMonth]} {viewYear}
             </h2>
             <button
               type="button"
               onClick={nextMonth}
-              className="grid size-8 place-items-center rounded-lg border border-[#edf0f4] text-[#8e949e] hover:bg-[#f6f7fb]"
+              className="grid size-8 place-items-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-heading)]"
             >
               ›
             </button>
           </div>
 
-          <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-semibold text-[#aeb3bc]">
+          <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-semibold text-[var(--text-faint)]">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
               <span key={d} className="py-1">{d}</span>
             ))}
@@ -358,21 +358,21 @@ export default function CalendarView({
                   type="button"
                   onClick={() => setSelectedDay(day)}
                   className={`relative mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-lg text-xs transition
-                    ${isSelected ? "bg-[#4e86e8] text-white font-bold" : isToday ? "border-2 border-[#4e86e8] font-bold text-[#4e86e8]" : "text-[#4b525e] hover:bg-[#f4f6fb]"}
+                    ${isSelected ? "bg-[var(--accent-solid)] text-white font-bold" : isToday ? "border-2 border-[var(--accent)] font-bold text-[var(--accent-strong)]" : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"}
                   `}
                 >
                   {day}
                   {dayTasks.length > 0 && (
                     <span className="mt-0.5 flex gap-0.5">
                       {!isAdmin ? (
-                        <span className={`text-[8px] font-bold leading-none ${isSelected ? "text-white/90" : "text-[#4e86e8]"}`}>
+                        <span className={`text-[8px] font-bold leading-none ${isSelected ? "text-white/90" : "text-[var(--accent)]"}`}>
                           {dayTasks.length}
                         </span>
                       ) : (
                         <>
                           {hasOverdue && <i className="size-1 rounded-full bg-[#e1556c]" />}
                           {hasCompleted && <i className="size-1 rounded-full bg-[#22bba8]" />}
-                          {hasUpcoming && <i className="size-1 rounded-full bg-[#4e86e8]" />}
+                          {hasUpcoming && <i className="size-1 rounded-full bg-[var(--accent)]" />}
                         </>
                       )}
                     </span>
@@ -382,15 +382,15 @@ export default function CalendarView({
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-3 border-t border-[#f0f2f6] pt-3 text-[10px] text-[#8e949e]">
+          <div className="mt-4 flex flex-wrap gap-3 border-t border-[var(--border-divider)] pt-3 text-[10px] text-[var(--text-muted)]">
             <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[#22bba8]" />Completed</span>
             <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[#e1556c]" />Overdue</span>
-            <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[#4e86e8]" />Upcoming</span>
+            <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-[var(--accent-solid)]" />Upcoming</span>
           </div>
 
           {selectedDateStr && (
-            <div className="mt-4 border-t border-[#f0f2f6] pt-4">
-              <p className="mb-2 text-[11px] font-semibold text-[#777d88]">
+            <div className="mt-4 border-t border-[var(--border-divider)] pt-4">
+              <p className="mb-2 text-[11px] font-semibold text-[var(--text-body)]">
                 {selectedTasks.length > 0
                   ? `${selectedTasks.length} task${selectedTasks.length === 1 ? "" : "s"} (${dateMode} on ${formatDateDMY(selectedDateStr)})`
                   : `No tasks (${dateMode} on ${formatDateDMY(selectedDateStr)})`}
@@ -410,15 +410,15 @@ export default function CalendarView({
                           {task.priority}
                         </span>
                       </div>
-                      <p className={`mt-1 text-[10px] ${cfg.text} opacity-80`}>
+                      <p className={`mt-1 text-[10px] ${cfg.text} opacity-85`}>
                         {task.assigneeUsername} · {statusLabels[task.status]} ({task.progress}%)
                       </p>
                       {task.projectName && (
-                        <p className={`mt-1 text-[10px] ${cfg.text} opacity-80`}>
+                        <p className={`mt-1 text-[10px] ${cfg.text} opacity-85`}>
                           Project: {task.projectName}
                         </p>
                       )}
-                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/60">
+                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[var(--bg-track)]">
                         <div className={`h-full rounded-full ${cfg.dot} transition-all`} style={{ width: `${task.progress}%` }} />
                       </div>
                     </div>
@@ -432,16 +432,16 @@ export default function CalendarView({
         {/* Task List Panel */}
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold">
+            <h2 className="text-sm font-bold text-[var(--text-heading)]">
               {filterState === "all" ? "Tasks — Assigned, Due & Completed Dates" : dateStateConfig[filterState as DateState]?.label}
             </h2>
-            <span className="rounded-full bg-[#edf3ff] px-2.5 py-1 text-[10px] font-semibold text-[#4e86e8]">
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent-strong)]">
               {filteredListTasks.length} tasks
             </span>
           </div>
 
           {filteredListTasks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#e5e9f0] bg-white px-6 py-12 text-center text-sm text-[#8e949e]">
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] px-6 py-12 text-center text-sm text-[var(--text-muted)]">
               No tasks match this filter.
             </div>
           ) : (
@@ -452,18 +452,18 @@ export default function CalendarView({
                 return (
                   <div
                     key={task.id}
-                    className={`rounded-xl border p-4 ${cfg.bg} ${cfg.border}`}
+                    className={`dashboard-card rounded-xl border p-4 ${cfg.bg} ${cfg.border}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className={`text-sm font-semibold ${cfg.text}`}>{task.title}</p>
                         {task.projectName && (
-                          <p className="mt-0.5 text-[10px] font-medium text-[#777d88]">
+                          <p className="mt-0.5 text-[10px] font-medium text-[var(--text-body)]">
                             Project: {task.projectName}
                           </p>
                         )}
                         {task.description && (
-                          <p className="mt-0.5 line-clamp-1 text-xs text-[#8e949e]">{task.description}</p>
+                          <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-muted)]">{task.description}</p>
                         )}
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
@@ -478,40 +478,40 @@ export default function CalendarView({
 
                     <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] sm:grid-cols-3">
                       <div>
-                        <p className="text-[#8e949e]">Completed Date</p>
-                        <p className="font-semibold text-[#4b525e]">
+                        <p className="text-[var(--text-muted)]">Completed Date</p>
+                        <p className="font-semibold text-[var(--text-secondary)]">
                           {task.completedDate ? formatDateDMY(task.completedDate) : "—"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[#8e949e]">Assigned Date</p>
-                        <p className="font-semibold text-[#4b525e]">
+                        <p className="text-[var(--text-muted)]">Assigned Date</p>
+                        <p className="font-semibold text-[var(--text-secondary)]">
                           {task.assignedDate ? formatDateDMY(task.assignedDate) : "—"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[#8e949e]">Due Date</p>
+                        <p className="text-[var(--text-muted)]">Due Date</p>
                         <p className={`font-semibold ${cfg.text}`}>
                           {task.dueDate ? formatDateDMY(task.dueDate) : "—"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[#8e949e]">Assignee</p>
-                        <p className="font-semibold text-[#4b525e]">
+                        <p className="text-[var(--text-muted)]">Assignee</p>
+                        <p className="font-semibold text-[var(--text-secondary)]">
                           {task.assigneeUsername}
                           {task.assignedByUsername ? ` (by ${task.assignedByUsername})` : ""}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[#8e949e]">User Work</p>
-                        <p className="font-semibold text-[#4b525e]">
+                        <p className="text-[var(--text-muted)]">User Work</p>
+                        <p className="font-semibold text-[var(--text-secondary)]">
                           {statusLabels[task.status]} · {task.progress}%
                           {task.workDate ? ` (${formatDateDMY(task.workDate)})` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/60">
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--bg-track)]">
                       <div
                         className={`h-full rounded-full transition-all ${cfg.dot}`}
                         style={{ width: `${task.progress}%` }}

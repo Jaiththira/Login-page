@@ -12,12 +12,13 @@ import type { TaskStatus } from "@/lib/task-scoring";
 import AccountMenu from "../users/AccountMenu";
 import BackModuleButton from "../users/BackModuleButton";
 import Sidebar from "../users/Sidebar";
+import AdminHeaderTools from "./AdminHeaderTools";
 import AdminPanel, { type AdminTask } from "./AdminPanel";
 
 export const metadata = { title: "Admin" };
 
 type AdminPageProps = {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; search?: string }>;
 };
 
 async function HeaderAccountMenu() {
@@ -33,7 +34,8 @@ async function HeaderAccountMenu() {
 }
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
-  const { view } = await searchParams;
+  const { view, search } = await searchParams;
+  const searchQuery = typeof search === "string" ? search.trim().slice(0, 100) : "";
   const taskView =
     view === "assigned" || view === "progress" || view === "completed"
       ? view
@@ -64,6 +66,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         .collection("tasks")
         .find({})
         .sort({ createdAt: -1 })
+        .maxTimeMS(10_000)
         .toArray(),
     ]);
 
@@ -104,7 +107,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   }
 
   return (
-    <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
+    <main className="dashboard-shell flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Sidebar
         activeModule={taskView ? "task" : "dashboard"}
         activeStatus={
@@ -118,10 +121,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         navigationMode="admin"
       />
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
+        <header className="sticky top-0 z-20 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-[var(--border-card)] bg-[var(--bg-header)] px-5 py-3 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
             <BackModuleButton fallbackHref="/admin" />
-            <h1 className="text-base font-bold">
+            <h1 className="text-base font-bold text-[var(--text-heading)]">
               {taskView === "assigned"
                 ? "Assigned Tasks"
                 : taskView === "progress"
@@ -131,7 +134,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     : "Admin Dashboard"}
             </h1>
           </div>
-          <Suspense fallback={<div className="size-9 rounded-full bg-[#edf3ff]" />}>
+          <AdminHeaderTools searchQuery={searchQuery} taskView={taskView} />
+          <Suspense fallback={<div className="size-9 rounded-full bg-[var(--accent-soft)]" />}>
             <HeaderAccountMenu />
           </Suspense>
         </header>
@@ -140,17 +144,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             key={taskView ?? "dashboard"}
             users={users}
             initialTasks={tasks}
+            searchQuery={searchQuery}
             databaseError={databaseError}
             initialStatusFilter={initialStatusFilter}
             taskView={taskView}
           />
         ) : (
-          <section className="p-5 sm:p-7">
-            <div className="max-w-md rounded-xl border border-[#fdeaf0] bg-[#fdf1f5] p-6 text-center">
-              <p className="text-sm font-semibold text-[#d6426d]">
+          <section className="dashboard-content p-5 sm:p-7">
+            <div className="max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--badge-danger-bg)] p-6 text-center">
+              <p className="text-sm font-semibold text-[var(--badge-danger-text)]">
                 Admin access required
               </p>
-              <p className="mt-1 text-xs text-[#a15a70]">
+              <p className="mt-1 text-xs text-[var(--text-body)]">
                 This module is only available to the admin account.
               </p>
             </div>

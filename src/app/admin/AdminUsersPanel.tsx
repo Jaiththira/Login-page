@@ -48,9 +48,9 @@ const statusLabels: Record<TaskStatus, string> = {
 };
 
 const priorityStyles: Record<AdminUserTask["priority"], string> = {
-  high: "bg-[#fdeaf0] text-[#d6426d]",
-  medium: "bg-[#fef5e6] text-[#d6881f]",
-  low: "bg-[#e7f8f6] text-[#1d9f94]",
+  high: "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]",
+  medium: "bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)]",
+  low: "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]",
 };
 
 export default function AdminUsersPanel({
@@ -119,17 +119,17 @@ export default function AdminUsersPanel({
   }
 
   return (
-    <div className="space-y-6 p-5 sm:p-7">
+    <div className="dashboard-content space-y-6 p-4 sm:p-6 lg:p-7">
       {databaseError && (
         <p
           role="alert"
-          className="rounded-xl border border-[#f5d6dd] bg-[#fdf1f5] p-4 text-xs text-[#a93455]"
+          className="rounded-xl border border-[var(--badge-danger-bg)] bg-[var(--badge-danger-bg)] p-4 text-xs text-[var(--badge-danger-text)]"
         >
           {databaseError}
         </p>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="dashboard-panel grid gap-3 sm:grid-cols-3">
         {[
           ["Registered users", users.length],
           ["Users with tasks", activeUsers],
@@ -137,21 +137,21 @@ export default function AdminUsersPanel({
         ].map(([label, value]) => (
           <div
             key={label}
-            className="rounded-xl border border-[#e8edf4] bg-white p-4"
+            className="dashboard-card dashboard-stat-card rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4"
           >
-            <p className="text-[11px] font-medium text-[#8491a5]">{label}</p>
-            <p className="mt-2 text-2xl font-semibold text-[#202b3d]">
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">{label}</p>
+            <p className="mt-2 text-2xl font-semibold text-[var(--text-heading)]">
               {value}
             </p>
           </div>
         ))}
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-[#edf0f4] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0f2f6] p-4">
+      <section className="dashboard-card overflow-hidden rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-divider)] p-4">
           <div>
             <h2 className="text-sm font-bold">User directory</h2>
-            <p className="mt-1 text-[11px] text-[#8e949e]">
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
               Select a user to review their assigned work and progress.
             </p>
           </div>
@@ -164,12 +164,12 @@ export default function AdminUsersPanel({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search users"
-            className="h-9 w-full rounded-lg border border-[#e7eaf0] px-3 text-xs sm:w-64"
+            className="h-9 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-faint)] sm:w-64"
           />
         </div>
 
         {visibleUsers.length === 0 ? (
-          <p className="p-8 text-center text-xs text-[#8e949e]">
+          <p className="p-8 text-center text-xs text-[var(--text-muted)]">
             {users.length === 0
               ? "No registered users found."
               : "No users match your search."}
@@ -177,7 +177,7 @@ export default function AdminUsersPanel({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="border-b border-[#f0f2f6] text-[10px] text-[#8e949e]">
+              <thead className="border-b border-[var(--border-divider)] text-[10px] text-[var(--text-muted)]">
                 <tr>
                   <th scope="col" className="px-4 py-3">User</th>
                   <th scope="col" className="px-4 py-3">Email</th>
@@ -199,29 +199,29 @@ export default function AdminUsersPanel({
                   return (
                     <tr
                       key={user.id}
-                      className="border-b border-[#f7f8fb] last:border-0"
+                      className="border-b border-[var(--border-divider)] last:border-0 hover:bg-[var(--bg-subtle)]"
                     >
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#252a32]">{user.name}</p>
-                        <p className="mt-0.5 text-[10px] text-[#8e949e]">
+                        <p className="font-semibold text-[var(--text-heading)]">{user.name}</p>
+                        <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
                           @{user.username}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-[#777d88]">
+                      <td className="px-4 py-3 text-[var(--text-body)]">
                         {user.email || "—"}
                       </td>
-                      <td className="px-4 py-3 text-[#777d88]">
+                      <td className="px-4 py-3 text-[var(--text-body)]">
                         {formatDateDMY(user.createdAt.slice(0, 10)) || "—"}
                       </td>
                       <td className="px-4 py-3">{userTasks.length}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <div
-                            className="h-1.5 w-16 overflow-hidden rounded-full bg-[#edf0f4]"
+                            className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--bg-track)]"
                             aria-label={`${progress}% average task progress`}
                           >
                             <div
-                              className="h-full rounded-full bg-[#4e86e8]"
+                              className="theme-gradient-fill h-full rounded-full bg-[var(--accent-solid)]"
                               style={{ width: `${progress}%` }}
                             />
                           </div>
@@ -232,7 +232,7 @@ export default function AdminUsersPanel({
                         <button
                           type="button"
                           onClick={() => setSelectedUserId(user.id)}
-                          className="font-semibold text-[#4e86e8] hover:underline"
+                          className="font-semibold text-[var(--accent)] hover:underline"
                         >
                           View details
                         </button>
@@ -249,37 +249,37 @@ export default function AdminUsersPanel({
       {selectedUser && (
         <section
           aria-labelledby="selected-user-heading"
-          className="overflow-hidden rounded-xl border border-[#edf0f4] bg-white"
+          className="dashboard-card overflow-hidden rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#f0f2f6] p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-divider)] p-4">
             <div>
               <h2 id="selected-user-heading" className="text-sm font-bold">
                 {selectedUser.name}
               </h2>
-              <p className="mt-1 text-[11px] text-[#777d88]">
+              <p className="mt-1 text-[11px] text-[var(--text-body)]">
                 @{selectedUser.username} · {selectedUser.email || "No email on file"}
               </p>
-              <p className="mt-1 text-[10px] text-[#9da2aa]">
+              <p className="mt-1 text-[10px] text-[var(--text-faint)]">
                 User ID: {selectedUser.id}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setSelectedUserId(null)}
-              className="rounded-lg border border-[#e7eaf0] px-3 py-2 text-[10px] font-semibold text-[#616773]"
+              className="rounded-lg border border-[var(--border-input)] px-3 py-2 text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             >
               Close details
             </button>
           </div>
 
           {selectedTasks.length === 0 ? (
-            <p className="p-6 text-center text-xs text-[#8e949e]">
+            <p className="p-6 text-center text-xs text-[var(--text-muted)]">
               No tasks are assigned to this user yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-xs">
-                <thead className="border-b border-[#f0f2f6] text-[10px] text-[#8e949e]">
+                <thead className="border-b border-[var(--border-divider)] text-[10px] text-[var(--text-muted)]">
                   <tr>
                     <th scope="col" className="px-4 py-3">Task</th>
                     <th scope="col" className="px-4 py-3">Priority</th>
@@ -293,14 +293,14 @@ export default function AdminUsersPanel({
                   {selectedTasks.map((task) => (
                     <tr
                       key={task.id}
-                      className="border-b border-[#f7f8fb] last:border-0"
+                      className="border-b border-[var(--border-divider)] last:border-0 hover:bg-[var(--bg-subtle)]"
                     >
                       <td className="max-w-[260px] px-4 py-3">
-                        <p className="truncate font-semibold text-[#252a32]">
+                        <p className="truncate font-semibold text-[var(--text-heading)]">
                           {task.title}
                         </p>
                         {task.description && (
-                          <p className="mt-1 truncate text-[10px] text-[#8e949e]">
+                          <p className="mt-1 truncate text-[10px] text-[var(--text-muted)]">
                             {task.description}
                           </p>
                         )}
@@ -319,7 +319,7 @@ export default function AdminUsersPanel({
                         <button
                           type="button"
                           onClick={() => void openHistory(task)}
-                          className="font-semibold text-[#4e86e8] hover:underline"
+                          className="font-semibold text-[var(--accent)] hover:underline"
                         >
                           View history
                         </button>
@@ -335,25 +335,25 @@ export default function AdminUsersPanel({
 
       {selectedTask && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1d2430]/25 p-4 backdrop-blur-[2px]"
+          className="dashboard-overlay fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="task-history-heading"
         >
-          <section className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+          <section className="dashboard-dialog max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card-solid)] p-6 text-[var(--text-primary)] shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="task-history-heading" className="text-base font-bold">
                   {selectedTask.title}
                 </h2>
-                <p className="mt-1 text-xs text-[#777d88]">
+                <p className="mt-1 text-xs text-[var(--text-body)]">
                   {selectedTask.progress}% complete · {statusLabels[selectedTask.status]}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTask(null)}
-                className="text-xl text-[#8e949e]"
+                className="text-xl text-[var(--text-muted)]"
                 aria-label="Close task history"
               >
                 ×
@@ -362,15 +362,15 @@ export default function AdminUsersPanel({
             <div className="mt-5">
               <h3 className="mb-3 text-xs font-bold">Progress history</h3>
               {loadingHistory ? (
-                <p className="rounded-lg bg-[#f8f9fc] p-4 text-xs text-[#8e949e]">
+                <p className="rounded-lg bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-muted)]">
                   Loading history…
                 </p>
               ) : historyError ? (
-                <p role="alert" className="rounded-lg bg-[#fdf1f5] p-4 text-xs text-[#a93455]">
+                <p role="alert" className="rounded-lg bg-[var(--badge-danger-bg)] p-4 text-xs text-[var(--badge-danger-text)]">
                   {historyError}
                 </p>
               ) : history.length === 0 ? (
-                <p className="rounded-lg bg-[#f8f9fc] p-4 text-xs text-[#8e949e]">
+                <p className="rounded-lg bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-muted)]">
                   No progress updates yet.
                 </p>
               ) : (
@@ -378,19 +378,19 @@ export default function AdminUsersPanel({
                   {history.map((entry) => (
                     <li
                       key={entry.id}
-                      className="border-l-2 border-[#dbe6fa] pl-3"
+                      className="border-l-2 border-[var(--accent-border)] pl-3"
                     >
-                      <div className="flex items-center justify-between gap-3 text-[10px] text-[#8e949e]">
-                        <span className="font-semibold text-[#4e86e8]">
+                      <div className="flex items-center justify-between gap-3 text-[10px] text-[var(--text-muted)]">
+                        <span className="font-semibold text-[var(--accent)]">
                           {entry.username || selectedUser?.username}
                         </span>
                         <span>{new Date(entry.updatedAt).toLocaleString()}</span>
                       </div>
-                      <p className="mt-1 text-xs font-semibold text-[#252a32]">
+                      <p className="mt-1 text-xs font-semibold text-[var(--text-heading)]">
                         {entry.progress}% · {entry.status}
                       </p>
                       {entry.comment && (
-                        <p className="mt-1 text-xs text-[#777d88]">
+                        <p className="mt-1 text-xs text-[var(--text-body)]">
                           {entry.comment}
                         </p>
                       )}

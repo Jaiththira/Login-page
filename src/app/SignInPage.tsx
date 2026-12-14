@@ -9,6 +9,7 @@ type SignInPageProps = {
 export default function SignInPage({ error }: SignInPageProps) {
   return (
     <AuthShell
+      variant="night"
       eyebrow="Welcome back"
       title="Sign in to Forma"
       description="Pick up where your team left off. Your work is right where you need it."

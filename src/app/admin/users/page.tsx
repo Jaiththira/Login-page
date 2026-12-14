@@ -90,19 +90,19 @@ export default async function AdminUsersPage() {
   }
 
   return (
-    <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
+    <main className="dashboard-shell flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Sidebar
         activeModule="adminUsers"
         isAdmin
         navigationMode="admin"
       />
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-header)] px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
             <BackModuleButton fallbackHref="/admin" />
             <h1 className="text-base font-bold">User Management</h1>
           </div>
-          <Suspense fallback={<div className="size-9 rounded-full bg-[#edf3ff]" />}>
+          <Suspense fallback={<div className="size-9 rounded-full bg-[var(--accent-soft)]" />}>
             <HeaderAccountMenu />
           </Suspense>
         </header>

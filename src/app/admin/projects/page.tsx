@@ -126,53 +126,53 @@ export default async function AdminCompletedProjectsPage() {
   );
 
   return (
-    <main className="flex min-h-screen bg-[#f5f7fb] text-[#202b3d]">
+    <main className="dashboard-shell flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Sidebar
         activeModule="adminProjects"
         isAdmin
         navigationMode="admin"
       />
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e8edf4] bg-white/95 px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-header)] px-5 pl-16 shadow-[0_3px_16px_rgba(27,43,67,.025)] backdrop-blur-md lg:px-7 lg:pl-7">
           <div className="flex items-center gap-3">
             <BackModuleButton fallbackHref="/admin" />
             <h1 className="text-base font-bold">Projects Completed by Users</h1>
           </div>
-          <Suspense fallback={<div className="size-9 rounded-full bg-[#edf3ff]" />}>
+          <Suspense fallback={<div className="size-9 rounded-full bg-[var(--accent-soft)]" />}>
             <HeaderAccountMenu />
           </Suspense>
         </header>
 
-        <div className="space-y-5 p-5 sm:p-7">
+        <div className="dashboard-content space-y-5 p-4 sm:p-6 lg:p-7">
           {databaseError && (
             <p
               role="alert"
-              className="rounded-xl border border-[#f5d6dd] bg-[#fdf1f5] p-4 text-xs text-[#a93455]"
+              className="rounded-xl border border-[var(--badge-danger-bg)] bg-[var(--badge-danger-bg)] p-4 text-xs text-[var(--badge-danger-text)]"
             >
               {databaseError}
             </p>
           )}
           <section className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#e8edf4] bg-white p-4">
-              <p className="text-[11px] font-medium text-[#8491a5]">
+            <div className="dashboard-card dashboard-stat-card rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4">
+              <p className="text-[11px] font-medium text-[var(--text-muted)]">
                 Completed projects
               </p>
-              <p className="mt-2 text-2xl font-semibold text-[#202b3d]">
+              <p className="mt-2 text-2xl font-semibold text-[var(--text-heading)]">
                 {totalCompleted}
               </p>
             </div>
-            <div className="rounded-xl border border-[#e8edf4] bg-white p-4">
-              <p className="text-[11px] font-medium text-[#8491a5]">
+            <div className="dashboard-card dashboard-stat-card rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4">
+              <p className="text-[11px] font-medium text-[var(--text-muted)]">
                 Users with completed work
               </p>
-              <p className="mt-2 text-2xl font-semibold text-[#202b3d]">
+              <p className="mt-2 text-2xl font-semibold text-[var(--text-heading)]">
                 {groups.length}
               </p>
             </div>
           </section>
 
           {groups.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#e5e9f0] bg-white p-8 text-center text-xs text-[#8e949e]">
+            <p className="rounded-xl border border-dashed border-[var(--border-card)] bg-[var(--bg-card)] p-8 text-center text-xs text-[var(--text-muted)]">
               No completed projects found for registered users.
             </p>
           ) : (
@@ -180,50 +180,50 @@ export default async function AdminCompletedProjectsPage() {
               {groups.map((entry) => (
                 <section
                   key={entry.id}
-                  className="overflow-hidden rounded-xl border border-[#edf0f4] bg-white"
+                  className="dashboard-card overflow-hidden rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0f2f6] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] p-4">
                     <div>
                       <h2 className="text-sm font-bold">{entry.name}</h2>
-                      <p className="mt-1 text-[10px] text-[#8e949e]">
+                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                         @{entry.username}
                         {entry.email ? ` · ${entry.email}` : ""}
                       </p>
                     </div>
-                    <span className="rounded-full bg-[#e7f8f6] px-2.5 py-1 text-[10px] font-semibold text-[#1d9f94]">
+                    <span className="rounded-full bg-[var(--badge-success-bg)] px-2.5 py-1 text-[10px] font-semibold text-[var(--badge-success-text)]">
                       {entry.projects.length} completed
                     </span>
                   </div>
-                  <ul className="divide-y divide-[#f7f8fb]">
+                  <ul className="divide-y divide-[var(--border-divider)]">
                     {entry.projects.map((project) => (
                       <li
                         key={project.id}
                         className="flex flex-wrap items-start justify-between gap-3 p-4"
                       >
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-xs font-semibold text-[#252a32]">
+                          <h3 className="text-xs font-semibold text-[var(--text-heading)]">
                             {project.title}
                           </h3>
                           {project.projectName && (
-                            <p className="mt-1 text-[10px] font-semibold text-[#4e86e8]">
+                            <p className="mt-1 text-[10px] font-semibold text-[var(--accent)]">
                               Project: {project.projectName}
                             </p>
                           )}
                           {project.description && (
-                            <p className="mt-1 text-[10px] text-[#777d88]">
+                            <p className="mt-1 text-[10px] text-[var(--text-body)]">
                               {project.description}
                             </p>
                           )}
-                          <p className="mt-2 text-[10px] text-[#8e949e]">
+                          <p className="mt-2 text-[10px] text-[var(--text-muted)]">
                             Due {formatDateDMY(project.dueDate) || "—"} ·
                             Completed {formatDateDMY(project.completedAt) || "—"}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 text-[10px]">
-                          <span className="rounded-full bg-[#e7f8f6] px-2 py-1 font-semibold text-[#1d9f94]">
+                          <span className="rounded-full bg-[var(--badge-success-bg)] px-2 py-1 font-semibold text-[var(--badge-success-text)]">
                             Completed · {project.progress}%
                           </span>
-                          <span className="rounded-full bg-[#f0f2f6] px-2 py-1 font-semibold text-[#616773]">
+                          <span className="rounded-full bg-[var(--badge-neutral-bg)] px-2 py-1 font-semibold text-[var(--badge-neutral-text)]">
                             {project.priority}
                           </span>
                         </div>
