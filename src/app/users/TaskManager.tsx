@@ -739,7 +739,7 @@ export default function TaskManager({
                     Could not sync with MongoDB Atlas: <code className="rounded bg-[var(--badge-warn-bg)] px-1 py-0.5 text-[var(--badge-warn-text)]">{dbError}</code>
                   </p>
                   <p className="mt-2 text-xs text-[var(--notice-warn-text)]">
-                    <strong>Action required:</strong> In your <a href="https://cloud.mongodb.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold">MongoDB Atlas Dashboard</a>, go to <strong>Network Access</strong> → <strong>Add IP Address</strong> → select <strong>Allow Access from Anywhere (0.0.0.0/0)</strong> or add your current IP address.
+                    <strong>Action required:</strong> In your <a href="https://cloud.mongodb.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold">MongoDB Atlas Dashboard</a>, go to <strong>Network Access</strong> and allow your current IP address. Avoid allowing access from anywhere.
                   </p>
                 </div>
               </div>

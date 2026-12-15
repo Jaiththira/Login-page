@@ -7,38 +7,56 @@ function redirectTo(path: string) {
 }
 
 export async function POST(request: Request) {
+  let formData: FormData;
   try {
-    const formData = await request.formData();
-    const usernameValue = formData.get("username");
-    const passwordValue = formData.get("password");
+    formData = await request.formData();
+  } catch (error) {
+    console.error("Admin login form parsing failed:", error);
+    return redirectTo("/admin/login?error=server");
+  }
 
-    if (typeof usernameValue !== "string" || typeof passwordValue !== "string") {
-      return redirectTo("/admin/login?error=invalid");
-    }
+  const usernameValue = formData.get("username");
+  const passwordValue = formData.get("password");
+  if (typeof usernameValue !== "string" || typeof passwordValue !== "string") {
+    return redirectTo("/admin/login?error=invalid");
+  }
 
-    const username = normalizeUsername(usernameValue);
-    if (!username || !passwordValue) {
-      return redirectTo("/admin/login?error=invalid");
-    }
+  const username = normalizeUsername(usernameValue);
+  if (!username || !passwordValue) {
+    return redirectTo("/admin/login?error=invalid");
+  }
 
+  let user;
+  try {
     const users = await getUsersCollection();
-    const user = await users.findOne({ username });
-    if (
-      !user ||
-      user.username !== "admin" ||
-      user.role !== "admin" ||
-      !(await compare(passwordValue, user.passwordHash))
-    ) {
-      return redirectTo("/admin/login?error=invalid");
-    }
+    user = await users.findOne({ username });
+  } catch (error) {
+    console.error("Admin login database lookup failed:", error);
+    return redirectTo("/admin/login?error=db");
+  }
 
+  if (!user || user.username !== "admin" || user.role !== "admin") {
+    return redirectTo("/admin/login?error=invalid");
+  }
+
+  let passwordMatches: boolean;
+  try {
+    passwordMatches = await compare(passwordValue, user.passwordHash);
+  } catch (error) {
+    console.error("Admin login password verification failed:", error);
+    return redirectTo("/admin/login?error=server");
+  }
+  if (!passwordMatches) return redirectTo("/admin/login?error=invalid");
+
+  try {
     await createSession(
       { id: user._id.toString(), username: user.username, role: "admin" },
       formData.get("remember") === "on",
     );
-    return redirectTo("/admin");
   } catch (error) {
-    console.error("Admin login route error:", error);
-    return redirectTo("/admin/login?error=db");
+    console.error("Admin login session creation failed:", error);
+    return redirectTo("/admin/login?error=server");
   }
+
+  return redirectTo("/admin");
 }

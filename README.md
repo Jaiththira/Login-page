@@ -4,19 +4,31 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Use Node.js 20.9 or newer and npm. Install dependencies once:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```powershell
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a root `.env.local` with a private `MONGODB_URI` and an `AUTH_SECRET`
+of at least 32 bytes. Keep database credentials server-side; do not use
+`NEXT_PUBLIC_` variables for secrets.
+
+Run the development server from the project folder:
+
+```powershell
+npm run dev
+```
+
+Open [http://localhost:3000/login](http://localhost:3000/login). VS Code
+workspaces also start the dev server automatically when opened; approve
+automatic tasks when VS Code prompts. If port 3000 is already in use, stop
+the other process before starting the project.
+
+The app targets Next.js's supported browser baseline: Chrome 111+, Edge 111+,
+Firefox 111+, and Safari 16.4+. Authentication pages include a layout fallback
+for browsers without CSS `:has()` support, and visual effects fall back to
+solid surfaces when backdrop filters are unavailable.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

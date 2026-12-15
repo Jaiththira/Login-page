@@ -13,7 +13,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
       : error === "invalid"
         ? "Choose a username of 3-32 letters, numbers, dots, underscores, or hyphens, and a password of at least 12 characters."
         : error === "db"
-          ? "Database connection failed. Please ensure your current IP is whitelisted in MongoDB Atlas Network Access (0.0.0.0/0)."
+          ? "We couldn't reach the sign-up service. Check the server's MONGODB_URI and MongoDB Atlas Network Access for your current IP, then try again."
           : null;
 
   return (

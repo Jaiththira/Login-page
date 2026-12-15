@@ -7,35 +7,56 @@ function redirectTo(path: string) {
 }
 
 export async function POST(request: Request) {
+  let formData: FormData;
   try {
-    const formData = await request.formData();
-    const usernameValue = formData.get("username");
-    const passwordValue = formData.get("password");
+    formData = await request.formData();
+  } catch (error) {
+    console.error("Login form parsing failed:", error);
+    return redirectTo("/login?error=server");
+  }
 
-    if (typeof usernameValue !== "string" || typeof passwordValue !== "string") {
-      return redirectTo("/login?error=invalid");
-    }
+  const usernameValue = formData.get("username");
+  const passwordValue = formData.get("password");
+  if (typeof usernameValue !== "string" || typeof passwordValue !== "string") {
+    return redirectTo("/login?error=invalid");
+  }
 
-    const username = normalizeUsername(usernameValue);
-    if (!username || !passwordValue) {
-      return redirectTo("/login?error=invalid");
-    }
+  const username = normalizeUsername(usernameValue);
+  if (!username || !passwordValue) {
+    return redirectTo("/login?error=invalid");
+  }
 
+  let user;
+  try {
     const users = await getUsersCollection();
-    const user = await users.findOne({ username });
-    if (!user || !(await compare(passwordValue, user.passwordHash))) {
-      return redirectTo("/login?error=invalid");
-    }
+    user = await users.findOne({ username });
+  } catch (error) {
+    console.error("Login database lookup failed:", error);
+    return redirectTo("/login?error=db");
+  }
 
+  if (!user) return redirectTo("/login?error=invalid");
+
+  let passwordMatches: boolean;
+  try {
+    passwordMatches = await compare(passwordValue, user.passwordHash);
+  } catch (error) {
+    console.error("Login password verification failed:", error);
+    return redirectTo("/login?error=server");
+  }
+  if (!passwordMatches) return redirectTo("/login?error=invalid");
+
+  try {
     await createSession(
       { id: user._id.toString(), username: user.username, role: user.role === "admin" && user.username === "admin" ? "admin" : "user" },
       formData.get("remember") === "on",
     );
-    return redirectTo(
-      user.role === "admin" && user.username === "admin" ? "/admin" : "/dashboard",
-    );
   } catch (error) {
-    console.error("Login route error:", error);
-    return redirectTo("/login?error=db");
+    console.error("Login session creation failed:", error);
+    return redirectTo("/login?error=server");
   }
+
+  return redirectTo(
+    user.role === "admin" && user.username === "admin" ? "/admin" : "/dashboard",
+  );
 }

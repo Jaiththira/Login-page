@@ -20,7 +20,9 @@ export default function SignInPage({ error }: SignInPageProps) {
           error === "invalid"
             ? "The username or password is incorrect."
             : error === "db"
-              ? "Database connection failed. Please ensure your current IP is whitelisted in MongoDB Atlas Network Access (0.0.0.0/0)."
+              ? "We couldn't reach the sign-in database. Check the server's MONGODB_URI, database access, and MongoDB Atlas Network Access for your current IP."
+              : error === "server"
+                ? "The sign-in request could not be completed. Check the server logs and try again."
               : null
         }
       />

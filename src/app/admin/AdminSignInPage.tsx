@@ -31,7 +31,9 @@ export default function AdminSignInPage({ error }: AdminSignInPageProps) {
           error === "invalid"
             ? "The administrator username or password is incorrect."
             : error === "db"
-              ? "Could not connect to the workspace. Please try again."
+              ? "We couldn't reach the sign-in database. Check the server's MONGODB_URI, database access, and MongoDB Atlas Network Access for your current IP."
+              : error === "server"
+                ? "The sign-in request could not be completed. Check the server logs and try again."
               : null
         }
       />

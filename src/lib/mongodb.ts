@@ -1,14 +1,5 @@
 import "server-only";
-import dns from "node:dns";
 import { MongoClient } from "mongodb";
-
-// Configure public DNS servers to resolve MongoDB Atlas SRV records
-// on Windows and local networks where SRV queries fail with ECONNREFUSED
-try {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
-} catch {
-  // Ignore if custom DNS cannot be configured in the current environment
-}
 
 const uri = process.env.MONGODB_URI ?? "";
 
@@ -22,8 +13,8 @@ const globalForMongo = globalThis as typeof globalThis & {
 
 function createClientPromise(): Promise<MongoClient> {
   const client = new MongoClient(uri, {
-    serverSelectionTimeoutMS: 5000,
-    connectTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 10_000,
+    connectTimeoutMS: 10_000,
     socketTimeoutMS: 15_000,
   });
   return client.connect();
